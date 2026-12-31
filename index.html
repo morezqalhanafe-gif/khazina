@@ -1241,7 +1241,7 @@ html[data-has-bgimg="1"][data-scheme="light"] #lock::after{background:#ffffff;op
   </div>
 
   <div id="secSync">
-    <div class="sub-h">المزامنة اللحظية بين كل الأجهزة <span style="font-size:11px;opacity:.75">(نسخة مزامنة 63)</span></div>
+    <div class="sub-h">المزامنة اللحظية بين كل الأجهزة <span style="font-size:11px;opacity:.75">(نسخة مزامنة 64)</span></div>
     <div class="muted" style="margin-bottom:6px">افتح نفس رابط البرنامج على كل الأجهزة. فعّل المزامنة أول مرة من الجهاز اللي عليه البيانات الصح، وبعدين اعرض QR وصوّره بكاميرا باقي الأجهزة، أو انسخ رابط الربط وافتحه عليها، هتنضم لوحدها من غير ما تمس البيانات. أي وارد أو منصرف أو تعديل أو حذف هيظهر عند الكل في نفس اللحظة، ولو النت قطع على جهاز بيكمل شغل وبيتزامن لما يرجع.</div>
     <div class="row">
       <div class="field"><label for="syncDeviceName">اسم الجهاز ده</label><input id="syncDeviceName" placeholder="مثال: تليفون المحل" autocomplete="off"></div>
@@ -4778,10 +4778,10 @@ html[data-has-bgimg="1"][data-scheme="light"] #lock::after{background:#ffffff;op
     if(!id) return lockError('البصمة لسه مش متفعّلة، ادخل بالرقم السري وفعّلها من الإعدادات');
     navigator.credentials.get({publicKey:{
       challenge:crypto.getRandomValues(new Uint8Array(32)),
-      allowCredentials:[{type:'public-key',id:unb64u(id)}],
+      allowCredentials:[{type:'public-key',id:unb64u(id),transports:['internal']}],
       userVerification:'required',timeout:60000
     }}).then(function(){ loginAs({id:'admin',name:'المسؤول',perms:{}},true); })
-      .catch(function(){ lockError('البصمة ما اتعرفتش، جرب تاني أو ادخل بالرقم السري'); });
+      .catch(function(e){ var n=(e&&e.name)||''; if(n==='InvalidStateError'||n==='NotFoundError') lockError('البصمة دي كانت متفعّلة على العنوان القديم ومش هتشتغل هنا. ادخل بالرقم السري وفعّلها من الإعدادات ← بصمة الوجه والإصبع'); else if(n==='NotAllowedError') lockError('بصمة الوجه اتلغت أو ما اتسمحش بيها، جرب تاني أو ادخل بالرقم السري'); else lockError('البصمة ما اتعرفتش ('+n+')، جرب تاني أو ادخل بالرقم السري'); });
   }
   $('btnEmergency').addEventListener('click',function(){
     lockPin=''; updateDots();
@@ -4790,7 +4790,7 @@ html[data-has-bgimg="1"][data-scheme="light"] #lock::after{background:#ffffff;op
   });
   $('btnFace').addEventListener('click',bioLogin);
   $('btnFinger').addEventListener('click',bioLogin);
-  $('btnBioEnroll').addEventListener('click',bioEnroll);
+  $('btnBioEnroll').addEventListener('click',bioEnroll); if(bioCredId()) $('btnBioEnroll').textContent='👆 إعادة تفعيل البصمة على الجهاز ده';
   $('btnEnter').addEventListener('click',tryLogin);
   $('btnSetup').addEventListener('click',function(){
     var p1=normDigits($('setupPin').value).trim(), p2=normDigits($('setupPin2').value).trim();
