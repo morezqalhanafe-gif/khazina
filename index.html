@@ -1045,7 +1045,7 @@ html[data-has-bgimg="1"][data-scheme="light"] #lock::after{background:#ffffff;op
         <button type="button" class="ghost" id="thNightImgDel">حذف الصورة</button>
       </div>
     </div>
-    <div class="muted" style="margin-top:6px">صور الخلفية بتتحفظ على الجهاز ده بس، وألوان الخلفية بتتزامن مع باقي الأجهزة.</div>
+    <div class="muted" style="margin-top:6px">صور الخلفية بتتحفظ على الجهاز ده وبتدخل في النسخة الاحتياطية الكاملة، وألوان الخلفية بتتزامن مع باقي الأجهزة.</div>
     <div class="row" style="margin-top:10px">
       <button type="button" id="btnTheme">حفظ الألوان</button>
       <button type="button" class="ghost" id="btnThemeReset">رجّع الألوان الأصلية</button>
@@ -1241,7 +1241,7 @@ html[data-has-bgimg="1"][data-scheme="light"] #lock::after{background:#ffffff;op
   </div>
 
   <div id="secSync">
-    <div class="sub-h">المزامنة اللحظية بين كل الأجهزة <span style="font-size:11px;opacity:.75">(نسخة مزامنة 62)</span></div>
+    <div class="sub-h">المزامنة اللحظية بين كل الأجهزة <span style="font-size:11px;opacity:.75">(نسخة مزامنة 63)</span></div>
     <div class="muted" style="margin-bottom:6px">افتح نفس رابط البرنامج على كل الأجهزة. فعّل المزامنة أول مرة من الجهاز اللي عليه البيانات الصح، وبعدين اعرض QR وصوّره بكاميرا باقي الأجهزة، أو انسخ رابط الربط وافتحه عليها، هتنضم لوحدها من غير ما تمس البيانات. أي وارد أو منصرف أو تعديل أو حذف هيظهر عند الكل في نفس اللحظة، ولو النت قطع على جهاز بيكمل شغل وبيتزامن لما يرجع.</div>
     <div class="row">
       <div class="field"><label for="syncDeviceName">اسم الجهاز ده</label><input id="syncDeviceName" placeholder="مثال: تليفون المحل" autocomplete="off"></div>
@@ -5276,12 +5276,19 @@ html[data-has-bgimg="1"][data-scheme="light"] #lock::after{background:#ffffff;op
   var linkedDir=null;
   function bkMsg(t,ok){ setMsg('bkMsg',t,ok); }
   function bkName(ext){ var d=new Date(); return 'khazina-'+d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds())+'.'+ext; }
-  function bkPayload(){
+  function bkPayload(light){
     var loc={};
-    ['wakename','rowPad','topOrder','themeMode','autobk','calcHist','aispeak'].forEach(function(k){
-      try{ var v=localStorage.getItem(LSK+k); if(v!=null) loc[k]=v; }catch(e){}
-    });
-    return {app:'khazina',kind:'full-backup',version:4,ts:Date.now(),S:JSON.parse(JSON.stringify(S)),theme:theme,adminHash:adminHash,factoryHash:factoryHash,pinnedBoxId:pinnedBoxId,colOrder:colOrder,colWidths:colWidths,local:loc};
+    try{
+      for(var i=0;i<localStorage.length;i++){
+        var key=localStorage.key(i);
+        if(!key||key.indexOf(LSK)!==0) continue;
+        var k=key.slice(LSK.length);
+        if(k.indexOf('snap_')===0||k==='bioCred') continue;
+        if(light&&(k==='bgImgDay'||k==='bgImgNight')) continue;
+        var v=localStorage.getItem(key); if(v!=null) loc[k]=v;
+      }
+    }catch(e){}
+    return {app:'khazina',kind:'full-backup',version:5,light:!!light,ts:Date.now(),S:JSON.parse(JSON.stringify(S)),theme:theme,adminHash:adminHash,factoryHash:factoryHash,pinnedBoxId:pinnedBoxId,colOrder:colOrder,colWidths:colWidths,local:loc};
   }
   function bkJson(){ return JSON.stringify(bkPayload(),null,1); }
   function b64e(s){ return btoa(unescape(encodeURIComponent(s))); }
@@ -5545,13 +5552,13 @@ html[data-has-bgimg="1"][data-scheme="light"] #lock::after{background:#ffffff;op
   $('pinConfirmIn').addEventListener('keydown',function(e){ if(e.key==='Enter') $('btnPinConfirmYes').click(); });
   async function applyPayload(p,label){
     if(!p||!p.S||!Array.isArray(p.S.moves)) throw new Error('bad');
-    var sum='النسخة فيها: '+(p.S.moves||[]).length+' حركة، '+(p.S.boxes||[]).length+' خزنة، '+(p.S.accounts||[]).length+' حساب، '+(p.S.items||[]).length+' بند.';
+    var sum='النسخة فيها: '+(p.S.moves||[]).length+' حركة، '+(p.S.boxes||[]).length+' خزنة، '+(p.S.accounts||[]).length+' حساب، '+(p.S.items||[]).length+' بند'+(p.local&&(p.local.bgImgDay||p.local.bgImgNight)?'، وفيها صور الخلفية':'')+'.';
     if(!confirm(sum+'\nهيتم استبدال بيانات البرنامج الحالية بالنسخة دي. موافق؟')){ bkMsg('اتلغت الاستعادة',false); return; }
     if(!await confirmSecret('استرجاع '+(label||'النسخة')+' هيستبدل البيانات الحالية كلها. اكتب الرقم السري للتأكيد.')){ bkMsg('اتلغت الاستعادة، الرقم السري ما اتأكدش',false); return; }
     bkMsg('جاري الاسترجاع… استنى ثواني وما تقفلش البرنامج',true);
     await new Promise(function(r){ setTimeout(r,40); });
     saveSnapshot(true);
-    var cols=['boxes','accounts','items','moves','users'], data={};
+    var cols=['boxes','accounts','items','moves','users','chats','alerts'], data={};
     cols.forEach(function(c){ data[c]=Array.isArray(p.S[c])?JSON.parse(JSON.stringify(p.S[c])):[]; });
     if(useDb&&syncRoom){
       var ops=[];
@@ -5582,9 +5589,18 @@ html[data-has-bgimg="1"][data-scheme="light"] #lock::after{background:#ffffff;op
     try{ if(pinnedBoxId) localStorage.setItem(LSK+'pinned',pinnedBoxId); }catch(e){}
     if(p.colOrder){ colOrder=p.colOrder; try{ localStorage.setItem(LSK+'cols',JSON.stringify(colOrder)); }catch(e){} }
     if(p.colWidths){ colWidths=p.colWidths; try{ localStorage.setItem(LSK+'colw',JSON.stringify(colWidths)); }catch(e){} }
-    if(p.local) Object.keys(p.local).forEach(function(k){
-      try{ localStorage.setItem(LSK+k,p.local[k]); }catch(e){}
-    });
+    if(p.local){
+      Object.keys(p.local).forEach(function(k){
+        try{ localStorage.setItem(LSK+k,p.local[k]); }catch(e){}
+      });
+      if(p.version>=5&&!p.light)['bgImgDay','bgImgNight'].forEach(function(k){
+        if(!(k in p.local)) try{ localStorage.removeItem(LSK+k); }catch(e){}
+      });
+      try{ themeMode=localStorage.getItem(LSK+'themeMode')||themeMode; }catch(e){}
+      if(typeof loadCols==='function') loadCols();
+      if(typeof loadRowPad==='function') loadRowPad();
+      if(typeof applyTheme==='function') applyTheme();
+    }
     if(!S.boxes.length) migrateBoxes();
     render(); renderSettings(); renderLockUsers(); renderSnapshots();
     bkMsg('تمت استعادة النسخة '+(label||'')+' بنجاح ✅',true);
@@ -5598,7 +5614,7 @@ html[data-has-bgimg="1"][data-scheme="light"] #lock::after{background:#ffffff;op
         var op=JSON.parse(old).payload, os=(op&&op.S)||{};
         if((os.moves||[]).length||(os.accounts||[]).length||(os.items||[]).length) return;
       }
-      if(force||!old) localStorage.setItem(k,JSON.stringify({ts:Date.now(),payload:bkPayload()}));
+      if(force||!old) localStorage.setItem(k,JSON.stringify({ts:Date.now(),payload:bkPayload(true)}));
     }catch(e){}
   }
   var snapBannerOff=false, snapPromptDone=false;
