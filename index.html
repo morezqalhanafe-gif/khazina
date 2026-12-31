@@ -818,9 +818,9 @@ html[data-has-bgimg="1"][data-scheme="light"] #lock::after{background:#ffffff;op
         <tfoot id="dayFoot"></tfoot>
       </table>
     </div>
-    <div class="big" style="margin-top:8px">
-      <button type="button" class="b-in" data-mode="in"><span>⬇</span>وارد</button>
-      <button type="button" class="b-out" data-mode="out"><span>⬆</span>منصرف</button>
+    <div class="big" id="bigBottom" style="display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px;margin:8px 0 2px">
+      <button type="button" class="b-in" id="btnInBottom" data-mode="in"><span>⬇</span>وارد</button>
+      <button type="button" class="b-out" id="btnOutBottom" data-mode="out"><span>⬆</span>منصرف</button>
     </div>
   </section>
 
@@ -1241,7 +1241,7 @@ html[data-has-bgimg="1"][data-scheme="light"] #lock::after{background:#ffffff;op
   </div>
 
   <div id="secSync">
-    <div class="sub-h">المزامنة اللحظية بين كل الأجهزة <span style="font-size:11px;opacity:.75">(نسخة مزامنة 59)</span></div>
+    <div class="sub-h">المزامنة اللحظية بين كل الأجهزة <span style="font-size:11px;opacity:.75">(نسخة مزامنة 60)</span></div>
     <div class="muted" style="margin-bottom:6px">افتح نفس رابط البرنامج على كل الأجهزة. فعّل المزامنة أول مرة من الجهاز اللي عليه البيانات الصح، وبعدين اعرض QR وصوّره بكاميرا باقي الأجهزة، أو انسخ رابط الربط وافتحه عليها، هتنضم لوحدها من غير ما تمس البيانات. أي وارد أو منصرف أو تعديل أو حذف هيظهر عند الكل في نفس اللحظة، ولو النت قطع على جهاز بيكمل شغل وبيتزامن لما يرجع.</div>
     <div class="row">
       <div class="field"><label for="syncDeviceName">اسم الجهاز ده</label><input id="syncDeviceName" placeholder="مثال: تليفون المحل" autocomplete="off"></div>
