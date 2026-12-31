@@ -1090,6 +1090,7 @@ html[data-has-bgimg="1"][data-scheme="light"] #lock::after{background:#ffffff;op
   <div id="secUsers">
     <div class="sub-h">المستخدمين</div>
     <div class="muted" style="margin-bottom:8px">كل اسم له رقم سري يدخل بيه من شاشة القفل، وانت كمسؤول تحدد يقدر يعمل إيه وما يقدرش يعمل إيه.</div>
+    <div id="usersList" style="margin-bottom:10px"></div>
     <div class="row">
       <div class="field"><label for="userName">اسم المستخدم</label><input id="userName" name="khazinaUserName" type="text" lang="ar" dir="rtl" inputmode="text" autocomplete="name" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" placeholder="الاسم بالعربي"></div>
       <div class="field"><label for="userPin">الرقم السري</label><input id="userPin" name="khazinaUserPin" class="pinmask" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="4 إلى 6 أرقام"></div>
@@ -1114,7 +1115,6 @@ html[data-has-bgimg="1"][data-scheme="light"] #lock::after{background:#ffffff;op
       <button type="button" class="ghost" id="btnCancelUser" style="display:none">إلغاء التعديل</button>
     </div>
     <div class="msg" id="userMsg"></div>
-    <div id="usersList"></div>
   </div>
 
   <div id="secAdmin">
@@ -1241,7 +1241,7 @@ html[data-has-bgimg="1"][data-scheme="light"] #lock::after{background:#ffffff;op
   </div>
 
   <div id="secSync">
-    <div class="sub-h">المزامنة اللحظية بين كل الأجهزة <span style="font-size:11px;opacity:.75">(نسخة مزامنة 67)</span></div>
+    <div class="sub-h">المزامنة اللحظية بين كل الأجهزة <span style="font-size:11px;opacity:.75">(نسخة مزامنة 68)</span></div>
     <div class="muted" style="margin-bottom:6px">افتح نفس رابط البرنامج على كل الأجهزة. فعّل المزامنة أول مرة من الجهاز اللي عليه البيانات الصح، وبعدين اعرض QR وصوّره بكاميرا باقي الأجهزة، أو انسخ رابط الربط وافتحه عليها، هتنضم لوحدها من غير ما تمس البيانات. أي وارد أو منصرف أو تعديل أو حذف هيظهر عند الكل في نفس اللحظة، ولو النت قطع على جهاز بيكمل شغل وبيتزامن لما يرجع.</div>
     <div class="row">
       <div class="field"><label for="syncDeviceName">اسم الجهاز ده</label><input id="syncDeviceName" placeholder="مثال: تليفون المحل" autocomplete="off"></div>
