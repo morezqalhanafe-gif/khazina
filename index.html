@@ -1261,8 +1261,10 @@ input[type=range]{touch-action:pan-x}
   </div>
 
   <div id="secSync">
-    <div class="sub-h">المزامنة اللحظية بين كل الأجهزة <span style="font-size:11px;opacity:.75">(نسخة مزامنة 70)</span></div>
+    <div class="sub-h">المزامنة اللحظية بين كل الأجهزة <span style="font-size:11px;opacity:.75">(نسخة مزامنة 71)</span></div>
     <div class="muted" style="margin-bottom:6px">افتح نفس رابط البرنامج على كل الأجهزة. فعّل المزامنة أول مرة من الجهاز اللي عليه البيانات الصح، وبعدين اعرض QR وصوّره بكاميرا باقي الأجهزة، أو انسخ رابط الربط وافتحه عليها، هتنضم لوحدها من غير ما تمس البيانات. أي وارد أو منصرف أو تعديل أو حذف هيظهر عند الكل في نفس اللحظة، ولو النت قطع على جهاز بيكمل شغل وبيتزامن لما يرجع.</div>
+    <div class="bk-checks bk-net"><span>التحديث اللحظي يشتغل على:</span><label><input type="checkbox" id="rtWifi"> 📶 واي فاي</label><label><input type="checkbox" id="rtData"> 📱 داتا التليفون</label></div>
+    <div class="muted" id="rtNetNow" style="margin-bottom:8px"></div>
     <div class="row">
       <div class="field"><label for="syncDeviceName">اسم الجهاز ده</label><input id="syncDeviceName" placeholder="مثال: تليفون المحل" autocomplete="off"></div>
       <div class="field"><label for="syncCode">كود المزامنة السري</label><input id="syncCode" placeholder="الكود أو الصق رابط الربط كله هنا" autocomplete="off"></div>
@@ -6036,7 +6038,7 @@ input[type=range]{touch-action:pan-x}
     var pending=meta&&meta.hasPendingWrites, cached=meta&&meta.fromCache;
     var t=timeStr(syncLastAt);
     var el=$('sync');
-    if(el) el.textContent=!navigator.onLine?'📴 مفيش نت، هيتزامن لما يرجع':
+    if(el) el.textContent=(typeof rtPaused!=='undefined'&&rtPaused)?'⏸ التحديث اللحظي واقف (اختيار الشبكة)':!navigator.onLine?'📴 مفيش نت، هيتزامن لما يرجع':
       pending?'☁️ بيبعت التعديل…':cached?'☁️ متصل، آخر تحديث '+t:'✅ متزامن لحظيًا · '+t;
   }
   function syncFail(e){
@@ -6200,7 +6202,7 @@ input[type=range]{touch-action:pan-x}
         };
         return room.collection('settings').doc('meta').get().then(function(meta){
           if(meta&&meta.exists){
-            useDb=true; subscribe(); startPresence(room);
+            useDb=true; subscribe(); applyRtNet(); startPresence(room);
             syncStatus('✅ المزامنة شغالة لحظيًا، الجهاز ده منضم لبيانات السحابة من غير ما يمسها');
             return;
           }
@@ -6208,18 +6210,18 @@ input[type=range]{touch-action:pan-x}
           return room.collection('moves').limit(1).get().then(function(ms){
             if(ms&&!ms.empty){
               return room.collection('settings').doc('meta').set({createdAt:Date.now(),migrated:true,version:2}).then(function(){
-                useDb=true; subscribe(); startPresence(room);
+                useDb=true; subscribe(); applyRtNet(); startPresence(room);
                 syncStatus('✅ المزامنة شغالة لحظيًا على البيانات الموجودة في السحابة');
               });
             }
             if(mode==='join'){
-              useDb=true; subscribe(); startPresence(room);
+              useDb=true; subscribe(); applyRtNet(); startPresence(room);
               syncStatus('متصل، بس لسه مفيش بيانات في السحابة. فعّل المزامنة الأول من الجهاز اللي عليه البيانات الصح',false);
               return;
             }
             syncStatus('بيرفع بيانات الجهاز ده للسحابة أول مرة…');
             return uploadAllToRoom(room).then(function(){
-              useDb=true; subscribe(); startPresence(room);
+              useDb=true; subscribe(); applyRtNet(); startPresence(room);
               syncStatus('✅ اترفعت البيانات والمزامنة شغالة لحظيًا. انسخ رابط ربط باقي الأجهزة وافتحه على كل جهاز');
             });
           });
@@ -6230,12 +6232,50 @@ input[type=range]{touch-action:pan-x}
           syncStatus('غيّرت مشروع Firebase، اقفل البرنامج وافتحه تاني عشان يتصل بالمشروع الجديد',false);
         else if(db&&(!navigator.onLine||(e&&e.code==='unavailable'))){
           /* فتح أوفلاين: اشتغل من المحفوظ وحط الحركات في طابور المزامنة */
-          useDb=true; subscribe();
+          useDb=true; subscribe(); applyRtNet();
           syncStatus('📴 مفيش نت، شغال على الجهاز والحركات محفوظة وهتتبعت لوحدها لما النت يرجع',false);
         }
         else syncFail(e);
       });
   }
+  
+  /* ---------- التحديث اللحظي: واي فاي / داتا / ولا حاجة ---------- */
+  var rtNet={wifi:true,data:true};
+  try{ var _rt=JSON.parse(localStorage.getItem(LSK+'rtnet')||'null'); if(_rt) rtNet=Object.assign(rtNet,_rt); }catch(e){}
+  var rtPaused=false;
+  function rtAllowed(){
+    if(rtNet.wifi&&rtNet.data) return true;
+    if(!rtNet.wifi&&!rtNet.data) return false;
+    var n=(typeof bkNetType==='function')?bkNetType():'unknown';
+    if(n==='wifi') return !!rtNet.wifi;
+    if(n==='data') return !!rtNet.data;
+    return true;
+  }
+  function applyRtNet(){
+    if($('rtWifi')) $('rtWifi').checked=!!rtNet.wifi;
+    if($('rtData')) $('rtData').checked=!!rtNet.data;
+    var nn=$('rtNetNow');
+    if(nn){ var nt=(typeof bkNetType==='function')?bkNetType():'unknown';
+      nn.textContent='الشبكة دلوقتي: '+(nt==='wifi'?'واي فاي 📶':nt==='data'?'داتا التليفون 📱':nt==='offline'?'مفيش نت':'المتصفح مش عارف يحددها')
+      +(!(rtNet.wifi||rtNet.data)?' · ما علمتش على حاجة، التحديث اللحظي واقف ومش هيوصل جديد ولا هيتبعت لحد ما تعلّم على حاجة'
+        :(rtNet.wifi&&rtNet.data)?' · التحديث اللحظي شغال على الاتنين'
+        :rtNet.wifi?' · التحديث اللحظي على الواي فاي بس'
+        :' · التحديث اللحظي على داتا التليفون بس'); }
+    if(syncRoom&&syncRoom.firestore){
+      if(!rtAllowed()&&!rtPaused){ rtPaused=true; try{ syncRoom.firestore.disableNetwork(); }catch(e){}
+        syncStatus('⏸ التحديث اللحظي واقف حسب اختيار الشبكة، شغلك بيتحفظ على الجهاز وهيتبعت أول ما يشتغل تاني',false); }
+      else if(rtAllowed()&&rtPaused){ rtPaused=false; try{ syncRoom.firestore.enableNetwork(); }catch(e){}
+        syncStatus('✅ التحديث اللحظي اشتغل تاني'); }
+    }
+  }
+  ['rtWifi','rtData'].forEach(function(id){ if($(id)) $(id).addEventListener('change',function(){
+    rtNet.wifi=$('rtWifi').checked; rtNet.data=$('rtData').checked;
+    try{ localStorage.setItem(LSK+'rtnet',JSON.stringify(rtNet)); }catch(e){}
+    applyRtNet();
+  }); });
+  window.addEventListener('online',applyRtNet);
+  try{ var _rc=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
+    if(_rc&&_rc.addEventListener) _rc.addEventListener('change',applyRtNet); }catch(e){}
   function initSync(){
     if($('syncDeviceName')) $('syncDeviceName').value=syncDeviceName();
     var linked=readSyncLink(), cfg=null, code='';
@@ -6699,7 +6739,7 @@ input[type=range]{touch-action:pan-x}
   initSync();
   try{
     if(!useDb&&window.claude&&typeof window.claude.use==='function'){
-      window.claude.use('db').then(function(ns){ if(ns){ db=ns; useDb=true; subscribe(); } }).catch(function(){});
+      window.claude.use('db').then(function(ns){ if(ns){ db=ns; useDb=true; subscribe(); applyRtNet(); } }).catch(function(){});
     }
   }catch(e){}
 })();
