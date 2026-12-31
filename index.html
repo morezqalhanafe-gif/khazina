@@ -1241,7 +1241,7 @@ html[data-has-bgimg="1"][data-scheme="light"] #lock::after{background:#ffffff;op
   </div>
 
   <div id="secSync">
-    <div class="sub-h">المزامنة اللحظية بين كل الأجهزة <span style="font-size:11px;opacity:.75">(نسخة مزامنة 64)</span></div>
+    <div class="sub-h">المزامنة اللحظية بين كل الأجهزة <span style="font-size:11px;opacity:.75">(نسخة مزامنة 65)</span></div>
     <div class="muted" style="margin-bottom:6px">افتح نفس رابط البرنامج على كل الأجهزة. فعّل المزامنة أول مرة من الجهاز اللي عليه البيانات الصح، وبعدين اعرض QR وصوّره بكاميرا باقي الأجهزة، أو انسخ رابط الربط وافتحه عليها، هتنضم لوحدها من غير ما تمس البيانات. أي وارد أو منصرف أو تعديل أو حذف هيظهر عند الكل في نفس اللحظة، ولو النت قطع على جهاز بيكمل شغل وبيتزامن لما يرجع.</div>
     <div class="row">
       <div class="field"><label for="syncDeviceName">اسم الجهاز ده</label><input id="syncDeviceName" placeholder="مثال: تليفون المحل" autocomplete="off"></div>
@@ -2231,17 +2231,17 @@ html[data-has-bgimg="1"][data-scheme="light"] #lock::after{background:#ffffff;op
     if(q){ fIn=0; fOut=0; view.forEach(function(m){ if(m.type==='in')fIn+=+m.amount; else fOut+=+m.amount; }); }
     else if(prevRow){ if(prevBal>0) fIn+=prevBal; else if(prevBal<0) fOut+=-prevBal; }
     $('dayIn').textContent=fmt(fIn); $('dayOut').textContent=fmt(fOut);
-    $('dayFoot').innerHTML=(perm('viewTotals')&&(realList.length||prevBal!==0))?'<tr>'+cols.map(function(k){
-      if(k==='seq') return '<td data-label="م"><span class="seqcell">'+(view.length+prevCount)+'</span></td>';
-      if(k==='kind') return '<td data-label="الحركة">'+(q?'إجمالي البحث':'الإجمالي')+'</td>';
-      if(k==='date') return '<td data-label="التاريخ">'+esc(fmtDateAr(dayStart(keyTo)))+'</td>';
-      if(k==='in') return '<td data-label="وارد"><span class="in-t num">'+fmt(fIn)+'</span></td>';
-      if(k==='out') return '<td data-label="منصرف"><span class="out-t num">'+fmt(fOut)+'</span></td>';
-      if(k==='bal') return '<td data-label="الرصيد المتبقي" class="num">'+fmt(q?fIn-fOut:closeBal)+'</td>';
-      if(k==='box') return '<td data-label="الخزنة">'+esc(fb?boxName(fb):'كل الخزن')+'</td>';
-      if(k==='acc') return '<td data-label="الحساب" class="empty"></td>';
-      if(k==='note') return '<td data-label="الملاحظة">الصافي '+fmt(fIn-fOut)+'</td>';
-      return '<td class="empty"></td>';
+    var ctlFoot=function(k){ return (perm('editColumns')&&window.__selCol===k)?'<div class="colctl"><button type="button" data-colmove="'+k+'" data-dir="-1" title="نقل يمين">▶</button><button type="button" data-colw="'+k+'" data-dir="-1" title="تصغير الخانة">−</button><button type="button" data-colw="'+k+'" data-dir="1" title="تكبير الخانة">+</button><button type="button" data-colmove="'+k+'" data-dir="1" title="نقل شمال">◀</button></div>':''; }; $('dayFoot').innerHTML=(perm('viewTotals')&&(realList.length||prevBal!==0))?'<tr>'+cols.map(function(k){
+      if(k==='seq') return '<td data-col="'+k+'" data-label="م"><span class="seqcell">'+(view.length+prevCount)+'</span>'+ctlFoot(k)+'</td>';
+      if(k==='kind') return '<td data-col="'+k+'" data-label="الحركة">'+(q?'إجمالي البحث':'الإجمالي')+''+ctlFoot(k)+'</td>';
+      if(k==='date') return '<td data-col="'+k+'" data-label="التاريخ">'+esc(fmtDateAr(dayStart(keyTo)))+''+ctlFoot(k)+'</td>';
+      if(k==='in') return '<td data-col="'+k+'" data-label="وارد"><span class="in-t num">'+fmt(fIn)+'</span>'+ctlFoot(k)+'</td>';
+      if(k==='out') return '<td data-col="'+k+'" data-label="منصرف"><span class="out-t num">'+fmt(fOut)+'</span>'+ctlFoot(k)+'</td>';
+      if(k==='bal') return '<td data-col="'+k+'" data-label="الرصيد المتبقي" class="num">'+fmt(q?fIn-fOut:closeBal)+''+ctlFoot(k)+'</td>';
+      if(k==='box') return '<td data-col="'+k+'" data-label="الخزنة">'+esc(fb?boxName(fb):'كل الخزن')+''+ctlFoot(k)+'</td>';
+      if(k==='acc') return '<td data-col="'+k+'" data-label="الحساب" class="empty">'+ctlFoot(k)+'</td>';
+      if(k==='note') return '<td data-col="'+k+'" data-label="الملاحظة">الصافي '+fmt(fIn-fOut)+''+ctlFoot(k)+'</td>';
+      return '<td class="empty">'+ctlFoot(k)+'</td>';
     }).join('')+'<td data-label="إجراء"></td></tr>':'';
   }
   function renderClock(){
@@ -5221,7 +5221,7 @@ html[data-has-bgimg="1"][data-scheme="light"] #lock::after{background:#ffffff;op
   $('setClose').addEventListener('click',function(){ $('setModal').classList.remove('open'); });
   $('setModal').addEventListener('click',function(e){ if(e.target===$('setModal')) $('setModal').classList.remove('open'); });
   $('colList').addEventListener('click',function(e){ var w=e.target.closest('[data-colw]'); if(w){ resizeCol(w.getAttribute('data-colw'),+w.getAttribute('data-dir')); return; } var b=e.target.closest('[data-colmove]'); if(b) moveCol(b.getAttribute('data-colmove'),+b.getAttribute('data-dir')); });
-  var colDrag=null;
+  $('dayFoot').addEventListener('click',function(e){ var w=e.target.closest('[data-colw]'); if(w){ resizeCol(w.getAttribute('data-colw'),+w.getAttribute('data-dir')); return; } var b=e.target.closest('[data-colmove]'); if(b){ moveCol(b.getAttribute('data-colmove'),+b.getAttribute('data-dir')); return; } var td=e.target.closest('td[data-col]'); if(td&&perm('editColumns')){ var k=td.getAttribute('data-col'); window.__selCol=(window.__selCol===k)?null:k; renderDay(); } }); var colDrag=null;
   $('colHead').addEventListener('click',function(e){
     var w=e.target.closest('[data-colw]'); if(w){ resizeCol(w.getAttribute('data-colw'),+w.getAttribute('data-dir')); return; }
     var b=e.target.closest('[data-colmove]'); if(b){ moveCol(b.getAttribute('data-colmove'),+b.getAttribute('data-dir')); return; }
