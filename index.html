@@ -1241,7 +1241,7 @@ html[data-has-bgimg="1"][data-scheme="light"] #lock::after{background:#ffffff;op
   </div>
 
   <div id="secSync">
-    <div class="sub-h">المزامنة اللحظية بين كل الأجهزة <span style="font-size:11px;opacity:.75">(نسخة مزامنة 66)</span></div>
+    <div class="sub-h">المزامنة اللحظية بين كل الأجهزة <span style="font-size:11px;opacity:.75">(نسخة مزامنة 67)</span></div>
     <div class="muted" style="margin-bottom:6px">افتح نفس رابط البرنامج على كل الأجهزة. فعّل المزامنة أول مرة من الجهاز اللي عليه البيانات الصح، وبعدين اعرض QR وصوّره بكاميرا باقي الأجهزة، أو انسخ رابط الربط وافتحه عليها، هتنضم لوحدها من غير ما تمس البيانات. أي وارد أو منصرف أو تعديل أو حذف هيظهر عند الكل في نفس اللحظة، ولو النت قطع على جهاز بيكمل شغل وبيتزامن لما يرجع.</div>
     <div class="row">
       <div class="field"><label for="syncDeviceName">اسم الجهاز ده</label><input id="syncDeviceName" placeholder="مثال: تليفون المحل" autocomplete="off"></div>
@@ -2076,19 +2076,20 @@ html[data-has-bgimg="1"][data-scheme="light"] #lock::after{background:#ffffff;op
     $('btnPin').textContent=pin?'📌 إلغاء التثبيت':'📌 تثبيت';
     $('pinInfo').textContent=pin?('الخزنة المثبتة: '+boxName(pin)+'، أي وارد أو منصرف جديد هيتسجل عليها.'):'';
   }
-  var COLS={seq:'م',kind:'الحركة',date:'التاريخ',time:'الوقت',in:'وارد',out:'منصرف',bal:'الرصيد المتبقي',box:'الخزنة',acc:'الحساب',item:'البند',note:'الملاحظة'};
-  var DEF_ORDER=['seq','kind','date','time','in','out','bal','box','acc','item','note'];
+  var COLS={seq:'م',kind:'الحركة',date:'التاريخ',time:'الوقت',in:'وارد',out:'منصرف',bal:'الرصيد المتبقي',box:'الخزنة',acc:'الحساب',item:'البند',note:'الملاحظة',act:'إجراء'};
+  var DEF_ORDER=['seq','kind','date','time','in','out','bal','box','acc','item','note','act'];
   var colOrder=DEF_ORDER.slice();
-  var DEF_W={seq:64,kind:88,date:152,time:80,in:85,out:85,bal:105,box:95,acc:95,item:85,note:120};
+  var DEF_W={seq:64,kind:88,date:152,time:80,in:85,out:85,bal:105,box:95,acc:95,item:85,note:120,act:118};
   var colWidths={}; DEF_ORDER.forEach(function(k){colWidths[k]=DEF_W[k];});
   function validWidths(o){ var w={}; DEF_ORDER.forEach(function(k){ var v=o&&+o[k]; w[k]=(v>=45&&v<=280)?Math.round(v):DEF_W[k]; if(k==='date'&&w[k]<148)w[k]=DEF_W.date; if(k==='kind'&&w[k]<84)w[k]=DEF_W.kind; }); return w; }
   function validCols(a){
     if(Array.isArray(a)&&a.length===DEF_ORDER.length&&DEF_ORDER.every(function(k){return a.indexOf(k)>=0;})) return a.slice();
+    if(Array.isArray(a)&&a.length===DEF_ORDER.length-1&&DEF_ORDER.slice(0,-1).every(function(k){return a.indexOf(k)>=0;})) return a.concat(['act']);
     var old=['time','date','in','out','bal','box','acc','item','note'];
     if(Array.isArray(a)&&a.length===old.length&&old.every(function(k){return a.indexOf(k)>=0;})){
       var r=a.slice(), ti=r.indexOf('time'), di=r.indexOf('date');
       if(di===ti+1){ r[ti]='date'; r[di]='time'; }
-      return ['seq','kind'].concat(r);
+      return ['seq','kind'].concat(r).concat(['act']);
     }
     return DEF_ORDER.slice();
   }
@@ -2175,18 +2176,23 @@ html[data-has-bgimg="1"][data-scheme="light"] #lock::after{background:#ffffff;op
     $('dayState').className='pill '+((isToday||isReopened)?'open':'state');
     $('dayInfo').textContent=(isToday?'يوم النهارده':(key===keyTo?'يوم '+key:'من '+key+' إلى '+keyTo))+' · '+(fb?boxName(fb):'كل الخزن')+' · '+realList.length+' حركة';
     var cols=colOrder.filter(function(k){ return k!=='bal'||perm('viewBalances'); });
-    $('colGroup').innerHTML=cols.map(function(k){return '<col style="width:'+colWidths[k]+'px">';}).join('')+'<col style="width:118px">';
-    $('dayTable').style.width=(cols.reduce(function(s,k){return s+colWidths[k];},0)+118)+'px';
+    $('colGroup').innerHTML=cols.map(function(k){return '<col style="width:'+colWidths[k]+'px">';}).join('');
+    $('dayTable').style.width=(cols.reduce(function(s,k){return s+colWidths[k];},0))+'px';
     $('colHead').innerHTML=cols.map(function(k){
       var ctl=(perm('editColumns')&&window.__selCol===k)?'<div class="colctl"><button type="button" data-colmove="'+k+'" data-dir="-1" title="نقل يمين">▶</button><button type="button" data-colw="'+k+'" data-dir="-1" title="تصغير الخانة">−</button><button type="button" data-colw="'+k+'" data-dir="1" title="تكبير الخانة">+</button><button type="button" data-colmove="'+k+'" data-dir="1" title="نقل شمال">◀</button></div>':'';
       return '<th draggable="true" data-col="'+k+'">'+(k==='seq'&&perm('selectMoves')?'<input type="checkbox" data-selall="1" title="تحديد الكل"> ':'')+COLS[k]+ctl+'</th>';
-    }).join('')+'<th>إجراء</th>';
+    }).join('');
     var q=norm(($('searchIn')||{}).value||''); var view=(perm('viewTransfers')?list:list.filter(function(m){return !m.transferId;})).filter(function(m){return !m.settlement;}); view=q?view.filter(function(m){ return norm((m.account||'')+' '+(m.item||'')+' '+(m.note||'')+' '+boxName(m.boxId)+' '+m.amount).indexOf(q)>=0; }):view;
     var settleMoves=list.filter(function(m){return m.settlement;});
     var prevRow='', prevCount=0;
     if(!q&&perm('viewSettlement')&&perm('viewBalances')&&(prevBal!==0||settleMoves.length)){
       prevCount=1;
+      var pAct='';
+      if(settleMoves.length===1){ var sm=settleMoves[0];
+        if(canEdit(sm)) pAct+='<button type="button" class="ghost small" data-act="edit" data-id="'+esc(sm.id)+'">تعديل</button> ';
+        if(canDelete(sm)) pAct+='<button type="button" class="small danger" data-act="del" data-id="'+esc(sm.id)+'">'+(pendingDel===sm.id?'تأكيد الحذف':'حذف')+'</button> '; }
       var pCells=cols.map(function(k){
+        if(k==='act') return '<td data-label="إجراء"><span class="row" style="gap:6px">'+pAct+'</span></td>';
         if(k==='seq') return '<td data-label="م"><span class="seqcell">'+(perm('selectMoves')?'<input type="checkbox" disabled>':'')+'1</span></td>';
         if(k==='kind') return '<td data-label="الحركة">رصيد سابق</td>';
         if(k==='date') return '<td data-label="التاريخ">'+esc(fmtDateAr(rs-1))+'</td>';
@@ -2198,15 +2204,16 @@ html[data-has-bgimg="1"][data-scheme="light"] #lock::after{background:#ffffff;op
         if(k==='note') return '<td data-label="الملاحظة">'+(key===keyTo?'رصيد أول اليوم':'رصيد قبل الفترة')+'</td>';
         return '<td class="empty"></td>';
       }).join('');
-      var pAct='';
-      if(settleMoves.length===1){ var sm=settleMoves[0];
-        if(canEdit(sm)) pAct+='<button type="button" class="ghost small" data-act="edit" data-id="'+esc(sm.id)+'">تعديل</button> ';
-        if(canDelete(sm)) pAct+='<button type="button" class="small danger" data-act="del" data-id="'+esc(sm.id)+'">'+(pendingDel===sm.id?'تأكيد الحذف':'حذف')+'</button> '; }
-      prevRow='<tr class="prevbal">'+pCells+'<td data-label="إجراء"><span class="row" style="gap:6px">'+pAct+'</span></td></tr>';
+      prevRow='<tr class="prevbal">'+pCells+'</tr>';
     }
     $('dayRows').innerHTML=prevRow+(view.map(function(m,idx){
       var b=bal[m.id]||{after:0};
+      var act=perm('previewItems')?'<button type="button" class="ghost small prev-btn" data-act="prev" data-id="'+esc(m.id)+'">معاينة</button> ':'';
+      if(canEdit(m)) act+='<button type="button" class="ghost small" data-act="edit" data-id="'+esc(m.id)+'">تعديل</button> ';
+      if(canDelete(m)) act+='<button type="button" class="small danger" data-act="del" data-id="'+esc(m.id)+'">'+(pendingDel===m.id?'تأكيد الحذف':'حذف')+'</button> ';
+      if(!canEdit(m)&&!canDelete(m)) act+='<span class="muted">'+(m.transferId?'تحويل':'مقفولة')+'</span>';
       var cells=cols.map(function(k){
+        if(k==='act') return '<td data-label="إجراء"><span class="row" style="gap:6px">'+act+'</span></td>';
         if(k==='seq') return '<td data-label="م"><span class="seqcell">'+(perm('selectMoves')?'<input type="checkbox" data-sel="'+esc(m.id)+'"'+(selMoves[m.id]?' checked':'')+'>':'')+(idx+1+prevCount)+'</span></td>';
         if(k==='kind') return '<td data-label="الحركة"><b class="'+(m.type==='in'?'in-t':'out-t')+'">'+(m.type==='in'?'قبض':'صرف')+'</b></td>';
         if(k==='time') return '<td data-label="الوقت" class="num"><span class="cell">'+esc(timeStr(m.ts))+'</span></td>';
@@ -2221,17 +2228,14 @@ html[data-has-bgimg="1"][data-scheme="light"] #lock::after{background:#ffffff;op
         var extra=((m.editedAt&&perm('viewEditedMark'))?'<div class="muted">معدّلة</div>':'')+((m.createdByName&&perm('viewCreatedBy'))?'<div class="muted">بواسطة '+esc(m.createdByName)+'</div>':'');
         return (note||extra)?'<td data-label="الملاحظة" class="wrapc">'+esc(note)+extra+'</td>':'<td data-label="الملاحظة" class="empty"></td>';
       }).join('');
-      var act=perm('previewItems')?'<button type="button" class="ghost small prev-btn" data-act="prev" data-id="'+esc(m.id)+'">معاينة</button> ':'';
-      if(canEdit(m)) act+='<button type="button" class="ghost small" data-act="edit" data-id="'+esc(m.id)+'">تعديل</button> ';
-      if(canDelete(m)) act+='<button type="button" class="small danger" data-act="del" data-id="'+esc(m.id)+'">'+(pendingDel===m.id?'تأكيد الحذف':'حذف')+'</button> ';
-      if(!canEdit(m)&&!canDelete(m)) act+='<span class="muted">'+(m.transferId?'تحويل':'مقفولة')+'</span>';
-      return '<tr data-moveid="'+esc(m.id)+'">'+cells+'<td data-label="إجراء"><span class="row" style="gap:6px">'+act+'</span></td></tr>';
-    }).join('')||(prevRow?'':'<tr><td colspan="'+(cols.length+1)+'" data-label="الحركات" class="muted">ما فيش حركات في اليوم ده</td></tr>'));
+      return '<tr data-moveid="'+esc(m.id)+'">'+cells+'</tr>';
+    }).join('')||(prevRow?'':'<tr><td colspan="'+cols.length+'" data-label="الحركات" class="muted">ما فيش حركات في اليوم ده</td></tr>'));
     var fIn=tin, fOut=tout;
     if(q){ fIn=0; fOut=0; view.forEach(function(m){ if(m.type==='in')fIn+=+m.amount; else fOut+=+m.amount; }); }
     else if(prevRow){ if(prevBal>0) fIn+=prevBal; else if(prevBal<0) fOut+=-prevBal; }
     $('dayIn').textContent=fmt(fIn); $('dayOut').textContent=fmt(fOut);
     var ctlFoot=function(k){ return (perm('editColumns')&&window.__selCol===k)?'<div class="colctl"><button type="button" data-colmove="'+k+'" data-dir="-1" title="نقل يمين">▶</button><button type="button" data-colw="'+k+'" data-dir="-1" title="تصغير الخانة">−</button><button type="button" data-colw="'+k+'" data-dir="1" title="تكبير الخانة">+</button><button type="button" data-colmove="'+k+'" data-dir="1" title="نقل شمال">◀</button></div>':''; }; $('dayFoot').innerHTML=(perm('viewTotals')&&(realList.length||prevBal!==0))?'<tr>'+cols.map(function(k){
+      if(k==='act') return '<td data-col="'+k+'" data-label="إجراء" class="empty">'+ctlFoot(k)+'</td>';
       if(k==='seq') return '<td data-col="'+k+'" data-label="م"><span class="seqcell">'+(view.length+prevCount)+'</span>'+ctlFoot(k)+'</td>';
       if(k==='kind') return '<td data-col="'+k+'" data-label="الحركة">'+(q?'إجمالي البحث':'الإجمالي')+''+ctlFoot(k)+'</td>';
       if(k==='date') return '<td data-col="'+k+'" data-label="التاريخ">'+esc(fmtDateAr(dayStart(keyTo)))+''+ctlFoot(k)+'</td>';
@@ -2242,7 +2246,7 @@ html[data-has-bgimg="1"][data-scheme="light"] #lock::after{background:#ffffff;op
       if(k==='acc') return '<td data-col="'+k+'" data-label="الحساب" class="empty">'+ctlFoot(k)+'</td>';
       if(k==='note') return '<td data-col="'+k+'" data-label="الملاحظة">الصافي '+fmt(fIn-fOut)+''+ctlFoot(k)+'</td>';
       return '<td data-col="'+k+'" class="empty">'+ctlFoot(k)+'</td>';
-    }).join('')+'<td data-label="إجراء"></td></tr>':'';
+    }).join('')+'</tr>':'';
   }
   function renderClock(){
     $('nowClock').textContent=timeStr(Date.now());
