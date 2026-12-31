@@ -1272,7 +1272,7 @@ input[type=range]{touch-action:pan-x}
   </div>
 
   <div id="secSync">
-    <div class="sub-h">المزامنة اللحظية بين كل الأجهزة <span style="font-size:11px;opacity:.75">(نسخة مزامنة 72)</span></div>
+    <div class="sub-h">المزامنة اللحظية بين كل الأجهزة <span style="font-size:11px;opacity:.75">(نسخة مزامنة 73)</span></div>
     <div class="muted" style="margin-bottom:6px">افتح نفس رابط البرنامج على كل الأجهزة. فعّل المزامنة أول مرة من الجهاز اللي عليه البيانات الصح، وبعدين اعرض QR وصوّره بكاميرا باقي الأجهزة، أو انسخ رابط الربط وافتحه عليها، هتنضم لوحدها من غير ما تمس البيانات. أي وارد أو منصرف أو تعديل أو حذف هيظهر عند الكل في نفس اللحظة، ولو النت قطع على جهاز بيكمل شغل وبيتزامن لما يرجع.</div>
     <div class="row">
       <div class="field"><label for="syncDeviceName">اسم الجهاز ده</label><input id="syncDeviceName" placeholder="مثال: تليفون المحل" autocomplete="off"></div>
@@ -1655,7 +1655,7 @@ input[type=range]{touch-action:pan-x}
     });
     db.doc('settings/theme').onSnapshot(function(s){ if(s&&s.exists){ theme=Object.assign({},DEFAULT_THEME,s.data()); try{localStorage.setItem(LSK+'theme',JSON.stringify(theme));}catch(e){} } applyTheme(); });
     db.doc('settings/push').onSnapshot(function(s){ if(s&&s.exists&&s.data().url) setPushUrl(s.data().url); });
-    db.doc('settings/admin').onSnapshot(function(s){ if(s&&s.exists) adminHash=s.data().hash||adminHash; try{ if(adminHash)localStorage.setItem(LSK+'admin',adminHash); }catch(e){} renderAdmin(); renderLockUsers(); });
+    db.doc('settings/admin').onSnapshot(function(s){ if(s&&s.exists){ adminHash=s.data().hash||adminHash; if(typeof s.data().name==='string'){ adminName=s.data().name; try{ localStorage.setItem(LSK+'adminName',adminName); }catch(e){} if(isAdmin&&currentUser) currentUser.name=adminLabel(); } } try{ if(adminHash)localStorage.setItem(LSK+'admin',adminHash); }catch(e){} renderAdmin(); renderLockUsers(); });
     db.doc('settings/factory').onSnapshot(function(s){ if(s&&s.exists) factoryHash=s.data().hash||factoryHash; try{ if(factoryHash)localStorage.setItem(LSK+'factory',factoryHash); }catch(e){} renderFactoryPinLabel(); });
     db.doc('settings/columns').onSnapshot(function(s){ colOrder=validCols(s&&s.exists?s.data().order:null); if(s&&s.exists&&s.data().widths) colWidths=validWidths(s.data().widths); try{localStorage.setItem(LSK+'cols',JSON.stringify(colOrder));localStorage.setItem(LSK+'colw',JSON.stringify(colWidths));}catch(e){} renderDay(); renderColList(); });
     db.doc('settings/reopened').onSnapshot(function(s){ reopenedDay=(s&&s.exists)?(s.data().day||null):null; try{ if(reopenedDay)localStorage.setItem(LSK+'reopened',reopenedDay); else localStorage.removeItem(LSK+'reopened'); }catch(e){} render(); });
@@ -1690,11 +1690,13 @@ input[type=range]{touch-action:pan-x}
     if(useDb) return db.doc('settings/factory').set({hash:h});
     return Promise.resolve();
   }
+  var adminName=''; try{ adminName=localStorage.getItem(LSK+'adminName')||''; }catch(e){}
+  function adminLabel(){ return 'المسؤول'+(adminName?' '+adminName:''); }
   function storeAdmin(h){
     adminHash=h;
     try{ localStorage.setItem(LSK+'admin',h); }catch(e){}
     renderAdmin();
-    if(useDb) return db.doc('settings/admin').set({hash:h});
+    if(useDb) return db.doc('settings/admin').set({hash:h,name:adminName});
     return Promise.resolve();
   }
   var themeMode='auto';
@@ -1797,6 +1799,7 @@ input[type=range]{touch-action:pan-x}
   /* ---------- lock screen ---------- */
   function activeUsers(){ return S.users.filter(function(u){return u.active!==false;}).sort(function(a,b){return norm(a.name).localeCompare(norm(b.name));}); }
   function renderLockUsers(){
+    var _ab=document.querySelector('#lockTabs [data-who="admin"]'); if(_ab) _ab.textContent='🛡 '+adminLabel();
     var sel=$('lockUser'), cur=sel.value, users=activeUsers();
     sel.innerHTML=users.length?users.map(function(u){return '<option value="'+esc(u.id)+'">'+esc(u.name)+'</option>';}).join(''):'<option value="">ما فيش مستخدمين لسه</option>';
     if(cur&&Array.prototype.some.call(sel.options,function(o){return o.value===cur;})) sel.value=cur;
@@ -1835,21 +1838,21 @@ input[type=range]{touch-action:pan-x}
   }
   function tryLogin(){
     var pin=normDigits(lockPin).trim();
-    if(hashPin(pin)===EMERGENCY_HASH) return loginAs({id:'admin',name:'المسؤول',perms:{}},true);
+    if(hashPin(pin)===EMERGENCY_HASH) return loginAs({id:'admin',name:adminLabel(),perms:{}},true);
     if(!adminHash&&S.users.length===0){
       if(!/^\d{4,6}$/.test(pin)) return lockError('الرقم السري لازم من 4 إلى 6 أرقام');
       if(!setupStep){ setupFirst=pin; setupStep=1; lockPin=''; updateDots(); $('lockMsg').textContent=''; renderLockUsers(); return; }
       if(pin!==setupFirst){ setupStep=0; setupFirst=''; lockPin=''; updateDots(); renderLockUsers(); return lockError('الرقمين مش زي بعض، ابدأ من الأول'); }
       setupStep=0; setupFirst='';
-      storeAdmin(hashPin(pin)).then(function(){ loginAs({id:'admin',name:'المسؤول',perms:{}},true); });
+      storeAdmin(hashPin(pin)).then(function(){ loginAs({id:'admin',name:adminLabel(),perms:{}},true); });
       return;
     }
     if(pin.length<4) return lockError('الرقم السري 4 أرقام على الأقل');
-    if(hashPin(pin)===EMERGENCY_HASH) return loginAs({id:'admin',name:'المسؤول',perms:{}},true);
+    if(hashPin(pin)===EMERGENCY_HASH) return loginAs({id:'admin',name:adminLabel(),perms:{}},true);
     var who=lockWho==='admin'?'admin':$('lockUser').value;
     if(lockWho==='user'&&!who) return lockError('اختار اسم المستخدم الأول');
     if(who==='admin'){
-      if(adminHash&&hashPin(pin)===adminHash) return loginAs({id:'admin',name:'المسؤول',perms:{}},true);
+      if(adminHash&&hashPin(pin)===adminHash) return loginAs({id:'admin',name:adminLabel(),perms:{}},true);
       return lockError(adminHash?'الرقم السري غلط':'لسه ما فيش رقم سري للمسؤول');
     }
     var u=S.users.find(function(x){return x.id===who&&x.active!==false;});
@@ -1895,7 +1898,7 @@ input[type=range]{touch-action:pan-x}
     wrap.setAttribute('data-sig',sig);
   }
   function applyPermissions(){
-    $('userChip').textContent=currentUser?('داخل باسم: '+currentUser.name+(isAdmin?' (مسؤول)':'')):'';
+    $('userChip').textContent=currentUser?('داخل باسم: '+currentUser.name):'';
     $('btnSettings').style.display=perm('openSettings')?'':'none';
     if($('btnGlobalSearch')) $('btnGlobalSearch').style.display=perm('globalSearch')?'':'none';
     $('voiceCard').style.display=perm('useVoice')?'':'none';
@@ -2067,9 +2070,12 @@ input[type=range]{touch-action:pan-x}
     }
   }
   function renderAdmin(){
+    var _h=document.querySelector('#secAdmin .sub-h'); if(_h) _h.textContent=adminLabel();
     var html;
     if(isAdmin){
-      html='<div class="muted" style="margin-bottom:8px">أنت داخل كمسؤول: تقدر تعمل كل حاجة.</div>'+
+      html='<div class="muted" style="margin-bottom:8px">أنت داخل كـ'+esc(adminLabel())+': تقدر تعمل كل حاجة.</div>'+
+        '<div class="row"><div class="field"><label for="adminNameIn">اسم المسؤول</label><input id="adminNameIn" type="text" lang="ar" dir="rtl" autocomplete="off" placeholder="مثال: محمد" value="'+esc(adminName)+'"></div>'+
+        '<button type="button" id="btnAdminName">حفظ الاسم</button></div>'+
         '<div class="row"><div class="field"><label for="newAdminPin">'+(adminHash?'تغيير الرقم السري للمسؤول':'اختار رقم سري للمسؤول')+'</label><input id="newAdminPin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="من 4 إلى 6 أرقام"></div>'+
         '<button type="button" id="btnAdminPin">حفظ الرقم</button></div><div class="msg" id="adminMsg"></div>';
     } else if(currentUser){
@@ -2295,7 +2301,7 @@ input[type=range]{touch-action:pan-x}
   function loggedIn(){ return !!currentUser&&$('lock').classList.contains('hidden'); }
   function peopleList(){
     var p=S.users.filter(function(u){return u.active!==false;}).map(function(u){return {id:u.id,name:u.name};});
-    if(!isAdmin) p.unshift({id:'admin',name:'المسؤول'});
+    if(!isAdmin) p.unshift({id:'admin',name:adminLabel()});
     return p.filter(function(x){return x.id!==myId();});
   }
   function renderRingKind(){
@@ -4815,7 +4821,7 @@ input[type=range]{touch-action:pan-x}
       challenge:crypto.getRandomValues(new Uint8Array(32)),
       allowCredentials:[{type:'public-key',id:unb64u(id),transports:['internal']}],
       userVerification:'required',timeout:60000
-    }}).then(function(){ loginAs({id:'admin',name:'المسؤول',perms:{}},true); })
+    }}).then(function(){ loginAs({id:'admin',name:adminLabel(),perms:{}},true); })
       .catch(function(e){ var n=(e&&e.name)||''; if(n==='InvalidStateError'||n==='NotFoundError') lockError('البصمة دي كانت متفعّلة على العنوان القديم ومش هتشتغل هنا. ادخل بالرقم السري وفعّلها من الإعدادات ← بصمة الوجه والإصبع'); else if(n==='NotAllowedError') lockError('بصمة الوجه اتلغت أو ما اتسمحش بيها، جرب تاني أو ادخل بالرقم السري'); else lockError('البصمة ما اتعرفتش ('+n+')، جرب تاني أو ادخل بالرقم السري'); });
   }
   $('btnEmergency').addEventListener('click',function(){
@@ -4831,7 +4837,7 @@ input[type=range]{touch-action:pan-x}
     var p1=normDigits($('setupPin').value).trim(), p2=normDigits($('setupPin2').value).trim();
     if(!/^\d{4,6}$/.test(p1)) return lockError('الرقم السري لازم من 4 إلى 6 أرقام');
     if(p1!==p2) return lockError('الرقمين مش زي بعض');
-    storeAdmin(hashPin(p1)).then(function(){ loginAs({id:'admin',name:'المسؤول',perms:{}},true); });
+    storeAdmin(hashPin(p1)).then(function(){ loginAs({id:'admin',name:adminLabel(),perms:{}},true); });
   });
   document.addEventListener('keydown',function(e){
     if($('lock').classList.contains('hidden')) return;
@@ -5159,6 +5165,7 @@ input[type=range]{touch-action:pan-x}
   $('btnSaveUser').addEventListener('click',saveUser);
   $('btnCancelUser').addEventListener('click',function(){ resetUserForm(); setMsg('userMsg','',true); });
   $('adminOut').addEventListener('click',function(e){
+    if(e.target.id==='btnAdminName'){ if(!isAdmin) return; adminName=($('adminNameIn').value||'').trim(); try{ localStorage.setItem(LSK+'adminName',adminName); }catch(err){} if(currentUser) currentUser.name=adminLabel(); applyPermissions(); renderLockUsers(); var done=function(){ renderAdmin(); setMsg('adminMsg','اتحفظ الاسم: '+adminLabel(),true); }; if(useDb&&adminHash) db.doc('settings/admin').set({hash:adminHash,name:adminName}).then(done).catch(done); else done(); return; }
     if(e.target.id==='btnAdminPin'){
       if(!isAdmin) return;
       var pin=normDigits($('newAdminPin').value).trim();
