@@ -1026,6 +1026,17 @@ input[type=range]{touch-action:pan-x}
 <div class="overlay" id="setModal"><div class="sheet">
   <div class="head"><h2>الإعدادات</h2><button type="button" class="ghost small" id="setClose">✕</button></div>
 
+  <div id="secRtNet" style="border:1px solid var(--line);border-radius:14px;padding:8px 10px;margin-bottom:12px">
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:nowrap;font-weight:800;font-size:14px">
+      <span>التحديث اللحظي يشتغل على:</span>
+      <label style="display:flex;align-items:center;gap:5px;white-space:nowrap;cursor:pointer"><input type="checkbox" id="rtWifi" style="width:20px;height:20px;min-height:20px;flex:0 0 auto;margin:0;accent-color:#22a85c"> 📶 واي فاي</label>
+      <label style="display:flex;align-items:center;gap:5px;white-space:nowrap;cursor:pointer"><input type="checkbox" id="rtData" style="width:20px;height:20px;min-height:20px;flex:0 0 auto;margin:0;accent-color:#22a85c"> 📱 داتا</label>
+    </div>
+    <div class="muted" id="rtNetNow" style="margin-top:4px"></div>
+  </div>
+
+  
+
   <div id="secColors">
     <div class="sub-h">خلفية النهار والليل</div>
     <div class="row">
@@ -1261,10 +1272,8 @@ input[type=range]{touch-action:pan-x}
   </div>
 
   <div id="secSync">
-    <div class="sub-h">المزامنة اللحظية بين كل الأجهزة <span style="font-size:11px;opacity:.75">(نسخة مزامنة 71)</span></div>
+    <div class="sub-h">المزامنة اللحظية بين كل الأجهزة <span style="font-size:11px;opacity:.75">(نسخة مزامنة 72)</span></div>
     <div class="muted" style="margin-bottom:6px">افتح نفس رابط البرنامج على كل الأجهزة. فعّل المزامنة أول مرة من الجهاز اللي عليه البيانات الصح، وبعدين اعرض QR وصوّره بكاميرا باقي الأجهزة، أو انسخ رابط الربط وافتحه عليها، هتنضم لوحدها من غير ما تمس البيانات. أي وارد أو منصرف أو تعديل أو حذف هيظهر عند الكل في نفس اللحظة، ولو النت قطع على جهاز بيكمل شغل وبيتزامن لما يرجع.</div>
-    <div class="bk-checks bk-net"><span>التحديث اللحظي يشتغل على:</span><label><input type="checkbox" id="rtWifi"> 📶 واي فاي</label><label><input type="checkbox" id="rtData"> 📱 داتا التليفون</label></div>
-    <div class="muted" id="rtNetNow" style="margin-bottom:8px"></div>
     <div class="row">
       <div class="field"><label for="syncDeviceName">اسم الجهاز ده</label><input id="syncDeviceName" placeholder="مثال: تليفون المحل" autocomplete="off"></div>
       <div class="field"><label for="syncCode">كود المزامنة السري</label><input id="syncCode" placeholder="الكود أو الصق رابط الربط كله هنا" autocomplete="off"></div>
