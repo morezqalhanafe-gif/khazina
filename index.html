@@ -424,7 +424,7 @@ tr.gs-flash td{background:#fff3c4!important;color:#111!important}
 #aiPanel button{padding:8px 12px;border-radius:10px;border:none;background:#2563eb;color:#fff;font-weight:800;cursor:pointer;font-size:12px}
 #aiPanel .chip{background:#1d3560}
 #aiOut{background:#16294a;border-radius:10px;padding:10px;min-height:44px;line-height:1.7;white-space:pre-wrap}
-.colctl{display:flex;gap:2px;justify-content:center;margin-top:3px}
+.colctl{display:flex;gap:2px;justify-content:center;margin-top:3px} #dayFoot td[data-col]{cursor:pointer} #dayFoot .colctl{justify-content:flex-start} #dayFoot .colctl button{width:20px;flex:0 0 auto}
 .colctl button{width:22px;height:20px;padding:0;font-size:12px;line-height:1;border-radius:6px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);cursor:pointer;font-weight:900}
 
 /* خلفية النهار: شاشة القفل والصوت والذكاء */
@@ -1241,7 +1241,7 @@ html[data-has-bgimg="1"][data-scheme="light"] #lock::after{background:#ffffff;op
   </div>
 
   <div id="secSync">
-    <div class="sub-h">المزامنة اللحظية بين كل الأجهزة <span style="font-size:11px;opacity:.75">(نسخة مزامنة 65)</span></div>
+    <div class="sub-h">المزامنة اللحظية بين كل الأجهزة <span style="font-size:11px;opacity:.75">(نسخة مزامنة 66)</span></div>
     <div class="muted" style="margin-bottom:6px">افتح نفس رابط البرنامج على كل الأجهزة. فعّل المزامنة أول مرة من الجهاز اللي عليه البيانات الصح، وبعدين اعرض QR وصوّره بكاميرا باقي الأجهزة، أو انسخ رابط الربط وافتحه عليها، هتنضم لوحدها من غير ما تمس البيانات. أي وارد أو منصرف أو تعديل أو حذف هيظهر عند الكل في نفس اللحظة، ولو النت قطع على جهاز بيكمل شغل وبيتزامن لما يرجع.</div>
     <div class="row">
       <div class="field"><label for="syncDeviceName">اسم الجهاز ده</label><input id="syncDeviceName" placeholder="مثال: تليفون المحل" autocomplete="off"></div>
@@ -2241,7 +2241,7 @@ html[data-has-bgimg="1"][data-scheme="light"] #lock::after{background:#ffffff;op
       if(k==='box') return '<td data-col="'+k+'" data-label="الخزنة">'+esc(fb?boxName(fb):'كل الخزن')+''+ctlFoot(k)+'</td>';
       if(k==='acc') return '<td data-col="'+k+'" data-label="الحساب" class="empty">'+ctlFoot(k)+'</td>';
       if(k==='note') return '<td data-col="'+k+'" data-label="الملاحظة">الصافي '+fmt(fIn-fOut)+''+ctlFoot(k)+'</td>';
-      return '<td class="empty">'+ctlFoot(k)+'</td>';
+      return '<td data-col="'+k+'" class="empty">'+ctlFoot(k)+'</td>';
     }).join('')+'<td data-label="إجراء"></td></tr>':'';
   }
   function renderClock(){
