@@ -1241,11 +1241,11 @@ html[data-has-bgimg="1"][data-scheme="light"] #lock::after{background:#ffffff;op
   </div>
 
   <div id="secSync">
-    <div class="sub-h">المزامنة اللحظية بين كل الأجهزة <span style="font-size:11px;opacity:.75">(نسخة مزامنة 60)</span></div>
+    <div class="sub-h">المزامنة اللحظية بين كل الأجهزة <span style="font-size:11px;opacity:.75">(نسخة مزامنة 62)</span></div>
     <div class="muted" style="margin-bottom:6px">افتح نفس رابط البرنامج على كل الأجهزة. فعّل المزامنة أول مرة من الجهاز اللي عليه البيانات الصح، وبعدين اعرض QR وصوّره بكاميرا باقي الأجهزة، أو انسخ رابط الربط وافتحه عليها، هتنضم لوحدها من غير ما تمس البيانات. أي وارد أو منصرف أو تعديل أو حذف هيظهر عند الكل في نفس اللحظة، ولو النت قطع على جهاز بيكمل شغل وبيتزامن لما يرجع.</div>
     <div class="row">
       <div class="field"><label for="syncDeviceName">اسم الجهاز ده</label><input id="syncDeviceName" placeholder="مثال: تليفون المحل" autocomplete="off"></div>
-      <div class="field"><label for="syncCode">كود المزامنة السري</label><input id="syncCode" placeholder="12 حرف على الأقل" autocomplete="off"></div>
+      <div class="field"><label for="syncCode">كود المزامنة السري</label><input id="syncCode" placeholder="الكود أو الصق رابط الربط كله هنا" autocomplete="off"></div>
       <button type="button" class="ghost" id="btnSyncGen">توليد كود قوي</button>
     </div>
     <div class="row"><textarea id="fbCfg" rows="3" placeholder="الصق بيانات Firebase هنا (firebaseConfig)" style="flex:1"></textarea></div>
@@ -5276,7 +5276,13 @@ html[data-has-bgimg="1"][data-scheme="light"] #lock::after{background:#ffffff;op
   var linkedDir=null;
   function bkMsg(t,ok){ setMsg('bkMsg',t,ok); }
   function bkName(ext){ var d=new Date(); return 'khazina-'+d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+'-'+pad(d.getHours())+pad(d.getMinutes())+pad(d.getSeconds())+'.'+ext; }
-  function bkPayload(){ return {app:'khazina',kind:'full-backup',version:3,ts:Date.now(),S:JSON.parse(JSON.stringify(S)),theme:theme,adminHash:adminHash,factoryHash:factoryHash,pinnedBoxId:pinnedBoxId,colOrder:colOrder,colWidths:colWidths}; }
+  function bkPayload(){
+    var loc={};
+    ['wakename','rowPad','topOrder','themeMode','autobk','calcHist','aispeak'].forEach(function(k){
+      try{ var v=localStorage.getItem(LSK+k); if(v!=null) loc[k]=v; }catch(e){}
+    });
+    return {app:'khazina',kind:'full-backup',version:4,ts:Date.now(),S:JSON.parse(JSON.stringify(S)),theme:theme,adminHash:adminHash,factoryHash:factoryHash,pinnedBoxId:pinnedBoxId,colOrder:colOrder,colWidths:colWidths,local:loc};
+  }
   function bkJson(){ return JSON.stringify(bkPayload(),null,1); }
   function b64e(s){ return btoa(unescape(encodeURIComponent(s))); }
   function b64d(s){ return decodeURIComponent(escape(atob(s.replace(/\s/g,'')))); }
@@ -5574,6 +5580,11 @@ html[data-has-bgimg="1"][data-scheme="light"] #lock::after{background:#ffffff;op
     if(p.factoryHash) await storeFactory(p.factoryHash);
     pinnedBoxId=p.pinnedBoxId||null;
     try{ if(pinnedBoxId) localStorage.setItem(LSK+'pinned',pinnedBoxId); }catch(e){}
+    if(p.colOrder){ colOrder=p.colOrder; try{ localStorage.setItem(LSK+'cols',JSON.stringify(colOrder)); }catch(e){} }
+    if(p.colWidths){ colWidths=p.colWidths; try{ localStorage.setItem(LSK+'colw',JSON.stringify(colWidths)); }catch(e){} }
+    if(p.local) Object.keys(p.local).forEach(function(k){
+      try{ localStorage.setItem(LSK+k,p.local[k]); }catch(e){}
+    });
     if(!S.boxes.length) migrateBoxes();
     render(); renderSettings(); renderLockUsers(); renderSnapshots();
     bkMsg('تمت استعادة النسخة '+(label||'')+' بنجاح ✅',true);
@@ -6065,7 +6076,10 @@ html[data-has-bgimg="1"][data-scheme="light"] #lock::after{background:#ffffff;op
   }
   var DEFAULT_FB_CFG={"apiKey": "AIzaSyATwnDXmn0Lu3fPMndKtjI-dokqruvM3N4", "authDomain": "makhzana.firebaseapp.com", "projectId": "makhzana", "storageBucket": "makhzana.firebasestorage.app", "messagingSenderId": "480829856218", "appId": "1:480829856218:web:db79acce19bf6770cd08e3", "measurementId": "G-9E8E9482CC"};
   function currentSyncSetup(){
-    var code=normDigits(($('syncCode')&&$('syncCode').value)||'').trim().replace(/[^\w-]/g,'');
+    var rawCode=normDigits(($('syncCode')&&$('syncCode').value)||'').trim();
+    var jm=rawCode.match(/join=([A-Za-z0-9\-_]+)/);
+    if(jm) rawCode=jm[1];
+    var code=rawCode.replace(/[^\w-]/g,'');
     var cfg=parseFbConfig($('fbCfg')?$('fbCfg').value:'');
     if(!cfg||!code){
       try{
