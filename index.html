@@ -11,8 +11,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="الخزينة">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-192.png">
-<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" id="appleTouchIcon" href="icons/icon-3.png">
+<link rel="icon" id="faviconIcon" href="icons/icon-3.png">
 <script>
 (function(){
   try{
@@ -740,13 +740,34 @@ input[type=range]{touch-action:pan-x}
 .avatar-ph{display:inline-flex;align-items:center;justify-content:center;background:var(--line);font-size:14px}
 .userchip{display:inline-flex;align-items:center}
 </style>
+<script>
+(function(){
+  try{
+    var cfg=JSON.parse(localStorage.getItem('kz4_appIcon')||'null')||{included:[1,2,3,4,5,6],mode:'open',current:3};
+    if(!cfg.included||!cfg.included.length) cfg.included=[1,2,3,4,5,6];
+    if(cfg.mode==='day'){
+      var day=Math.floor(Date.now()/86400000);
+      cfg.current=cfg.included[((day%cfg.included.length)+cfg.included.length)%cfg.included.length];
+    }else if(cfg.mode==='open'){
+      var idx=cfg.included.indexOf(cfg.current);
+      cfg.current=cfg.included[(idx+1)%cfg.included.length];
+    }
+    if(cfg.included.indexOf(cfg.current)<0) cfg.current=cfg.included[0];
+    localStorage.setItem('kz4_appIcon',JSON.stringify(cfg));
+    window.__kzAppIcon=cfg;
+    var href='icons/icon-'+cfg.current+'.png';
+    var a=document.getElementById('appleTouchIcon'); if(a)a.setAttribute('href',href);
+    var f=document.getElementById('faviconIcon'); if(f)f.setAttribute('href',href);
+  }catch(e){}
+})();
+</script>
 </head>
 <body>
 
 <!-- شاشة القفل -->
 <div id="lock">
   <div class="lock-card" id="lockCard">
-    <div class="lock-badge">🔒</div>
+    <div class="lock-badge"><img id="lockAppIcon" src="icons/icon-3.png" alt="أيقونة الخزينة" style="width:72px;height:72px;border-radius:20px;display:block;margin:0 auto"></div>
     <h1>الخزينة</h1>
     <div class="lock-sub">أدخل رمز الدخول السري للمتابعة</div>
 
@@ -789,7 +810,7 @@ input[type=range]{touch-action:pan-x}
 
 <div class="wrap">
   <div class="top">
-    <h1>الخزينة</h1>
+    <h1><img id="topAppIcon" src="icons/icon-3.png" alt="" style="width:36px;height:36px;border-radius:10px;vertical-align:-8px;margin-left:6px">الخزينة</h1>
     <div class="row" id="topRow" style="align-items:center">
       <div class="sub"><span id="today"></span> · <span id="sync"></span></div>
       <span class="userchip" id="userChip"></span> <span class="userchip" id="onlineChip" style="display:none;background:#14532d;color:#fff"></span>
@@ -1051,6 +1072,24 @@ input[type=range]{touch-action:pan-x}
 
   
 
+  <div id="secAppIcon" style="border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:12px">
+    <div class="sub-h" style="margin-top:0">أيقونة البرنامج</div>
+    <div class="muted" style="margin-bottom:8px">علّم على الصور اللي عايزها تدخل في التبديل، واختار التبديل إمتى. الصورة الشغالة دلوقتي عليها إطار أخضر.</div>
+    <div id="appIconGrid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px"></div>
+    <div class="row" style="margin-top:10px;align-items:end">
+      <div class="field"><label for="appIconMode">التبديل</label>
+        <select id="appIconMode">
+          <option value="open">كل مرة أفتح البرنامج</option>
+          <option value="day">كل يوم صورة</option>
+          <option value="fixed">ثابتة على الصورة الشغالة</option>
+        </select>
+      </div>
+      <button type="button" class="ghost" id="btnAppIconNext">بدّل دلوقتي</button>
+    </div>
+    <div class="msg" id="appIconMsg"></div>
+    <div class="muted">عشان أيقونة الشاشة الرئيسية نفسها تتغير: بعد ما تختار الصورة، شيل اختصار الخزينة من الشاشة وضيفه تاني من Safari بمشاركة ثم إضافة إلى الشاشة الرئيسية. الآيفون بياخد صورة الأيقونة وقت الإضافة بس، فمش بيبدلها لوحده بعد كده.</div>
+  </div>
+
   <div id="secColors">
     <div class="sub-h">خلفية النهار والليل</div>
     <div class="row">
@@ -1286,7 +1325,7 @@ input[type=range]{touch-action:pan-x}
   </div>
 
   <div id="secSync">
-    <div class="sub-h">المزامنة اللحظية بين كل الأجهزة <span style="font-size:11px;opacity:.75">(نسخة مزامنة 97)</span></div>
+    <div class="sub-h">المزامنة اللحظية بين كل الأجهزة <span style="font-size:11px;opacity:.75">(نسخة مزامنة 98)</span></div>
     <div class="muted" style="margin-bottom:6px">🔒 بيانات الربط مخفية ومقفولة برقم المسؤول، عشان محدش يلعب فيها ولا تظهر في صورة. المزامنة نفسها شغالة لوحدها من غير ما تفتح القفل. افتحه بس لما تربط جهاز جديد أو تغيّر حاجة.</div>
     <div class="row">
       <button type="button" class="ghost" id="btnSyncUnlock">🔒 فتح قفل المزامنة (للمسؤول)</button>
@@ -7736,6 +7775,72 @@ function startSync(cfg,code,mode){
 
 document.addEventListener('gesturestart',function(e){e.preventDefault();},{passive:false});
 document.addEventListener('dblclick',function(e){e.preventDefault();},{passive:false});
+</script>
+<script>
+(function(){
+  var NAMES={1:'باب خزنة دهبي',2:'حرف خ',3:'درج وارد ومنصرف',4:'درع وقفل',5:'صندوق فلوس',6:'مفتاح دهبي'};
+  function load(){
+    var cfg=null;
+    try{cfg=JSON.parse(localStorage.getItem('kz4_appIcon')||'null');}catch(e){}
+    if(!cfg||!cfg.included||!cfg.included.length) cfg={included:[1,2,3,4,5,6],mode:'open',current:3};
+    return cfg;
+  }
+  function save(cfg){try{localStorage.setItem('kz4_appIcon',JSON.stringify(cfg));}catch(e){} window.__kzAppIcon=cfg;}
+  function apply(cfg){
+    var href='icons/icon-'+cfg.current+'.png';
+    ['appleTouchIcon','faviconIcon'].forEach(function(id){var el=document.getElementById(id);if(el)el.setAttribute('href',href);});
+    ['lockAppIcon','topAppIcon'].forEach(function(id){var el=document.getElementById(id);if(el)el.setAttribute('src',href);});
+  }
+  function render(){
+    var cfg=load(), grid=document.getElementById('appIconGrid');
+    if(!grid)return;
+    grid.innerHTML='';
+    [1,2,3,4,5,6].forEach(function(n){
+      var included=cfg.included.indexOf(n)>=0;
+      var b=document.createElement('button');
+      b.type='button';
+      b.setAttribute('data-app-icon',n);
+      b.style.cssText='padding:6px;border-radius:16px;background:transparent;cursor:pointer;opacity:'+(included?'1':'.35')+';outline:'+(cfg.current===n?'3px solid #22a85c':'1px solid var(--line)');
+      b.innerHTML='<img src="icons/icon-'+n+'.png" alt="" style="width:100%;aspect-ratio:1;border-radius:14px;display:block"><div style="font-size:12px;font-weight:800;margin-top:4px">'+(included?'✓ ':'')+n+' · '+NAMES[n]+'</div>';
+      b.onclick=function(){
+        var c=load(), i=c.included.indexOf(n);
+        if(i>=0){
+          if(c.included.length===1){msg('لازم صورة واحدة على الأقل تفضل مختارة');return;}
+          c.included.splice(i,1);
+          if(c.current===n)c.current=c.included[0];
+        }else{
+          c.included.push(n); c.included.sort();
+          c.current=n;
+        }
+        save(c);apply(c);render();
+        msg('الصورة الشغالة دلوقتي رقم '+c.current+' · '+NAMES[c.current]);
+      };
+      grid.appendChild(b);
+    });
+    var mode=document.getElementById('appIconMode');
+    if(mode)mode.value=cfg.mode||'open';
+    apply(cfg);
+  }
+  function msg(t){var el=document.getElementById('appIconMsg');if(el)el.textContent=t;}
+  var modeEl=document.getElementById('appIconMode');
+  if(modeEl)modeEl.onchange=function(){
+    var cfg=load();cfg.mode=modeEl.value;
+    if(cfg.mode==='day'){
+      var day=Math.floor(Date.now()/86400000);
+      cfg.current=cfg.included[((day%cfg.included.length)+cfg.included.length)%cfg.included.length];
+    }
+    save(cfg);apply(cfg);render();
+    msg(cfg.mode==='open'?'هيتبدل كل مرة تفتح البرنامج':cfg.mode==='day'?'هيتبدل كل يوم':'ثبتت على الصورة رقم '+cfg.current);
+  };
+  var next=document.getElementById('btnAppIconNext');
+  if(next)next.onclick=function(){
+    var cfg=load(), i=cfg.included.indexOf(cfg.current);
+    cfg.current=cfg.included[(i+1)%cfg.included.length];
+    save(cfg);apply(cfg);render();
+    msg('بقت الصورة رقم '+cfg.current+' · '+NAMES[cfg.current]);
+  };
+  render();
+})();
 </script>
 </body>
 </html>
