@@ -1,7 +1,8 @@
 /* الخزينة: نسخة أوفلاين على الجهاز */
-var CACHE='khazina-offline-v1';
-var CORE=['./','./index.html',
+var CACHE='khazina-offline-v3';
+var CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png',
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
+  'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js',
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js'];
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){
@@ -36,5 +37,22 @@ self.addEventListener('fetch',function(e){
       }
       return res;
     });
+  }));
+});
+
+self.addEventListener('push',function(e){
+  var d={title:'الخزينة',body:'في تنبيه جديد',tag:'khazina',url:'./index.html'};
+  try{ if(e.data) d=Object.assign(d,e.data.json()); }catch(err){ try{ d.body=e.data.text(); }catch(e2){} }
+  e.waitUntil(self.registration.showNotification(d.title,{
+    body:d.body,tag:d.tag,renotify:true,icon:'./icon-192.png',badge:'./icon-192.png',
+    vibrate:[300,150,300,150,300],data:{url:d.url||'./index.html'}
+  }));
+});
+self.addEventListener('notificationclick',function(e){
+  e.notification.close();
+  var target=(e.notification.data&&e.notification.data.url)||'./index.html';
+  e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(function(list){
+    for(var i=0;i<list.length;i++){ if('focus' in list[i]) return list[i].focus(); }
+    if(clients.openWindow) return clients.openWindow(target);
   }));
 });
