@@ -1286,7 +1286,7 @@ input[type=range]{touch-action:pan-x}
   </div>
 
   <div id="secSync">
-    <div class="sub-h">المزامنة اللحظية بين كل الأجهزة <span style="font-size:11px;opacity:.75">(نسخة مزامنة 90)</span></div>
+    <div class="sub-h">المزامنة اللحظية بين كل الأجهزة <span style="font-size:11px;opacity:.75">(نسخة مزامنة 92)</span></div>
     <div class="muted" style="margin-bottom:6px">🔒 بيانات الربط مخفية ومقفولة برقم المسؤول، عشان محدش يلعب فيها ولا تظهر في صورة. المزامنة نفسها شغالة لوحدها من غير ما تفتح القفل. افتحه بس لما تربط جهاز جديد أو تغيّر حاجة.</div>
     <div class="row">
       <button type="button" class="ghost" id="btnSyncUnlock">🔒 فتح قفل المزامنة (للمسؤول)</button>
@@ -3489,7 +3489,7 @@ input[type=range]{touch-action:pan-x}
   }
 
   /* ---------- الآلة الحاسبة ---------- */
-  var calcState={expr:'',val:0,fromAmt:false,hist:[]};
+  var calcState={expr:'',val:0,fromAmt:false,hist:[],justEq:false,shownEq:''};
   try{ calcState.hist=JSON.parse(localStorage.getItem(LSK+'calcHist')||'[]')||[]; }catch(e){ calcState.hist=[]; }
   function calcFmt(n){
     if(!isFinite(n)) return 'غلط';
@@ -3578,7 +3578,11 @@ input[type=range]{touch-action:pan-x}
       : '';
   }
   function calcShow(){
-    $('calcExpr').textContent=calcState.expr||'اكتب عملية';
+    var top=$('calcExpr');
+    top.textContent=calcState.shownEq||calcState.expr||'اكتب عملية';
+    top.style.fontSize=calcState.shownEq?'22px':'';
+    top.style.fontWeight=calcState.shownEq?'900':'';
+    top.style.opacity=calcState.shownEq?'1':'';
     if(!calcState.expr){ calcState.val=0; $('calcOut').textContent='0'; return; }
     try{
       calcState.val=calcEval(calcState.expr);
@@ -3589,29 +3593,58 @@ input[type=range]{touch-action:pan-x}
     }
   }
   function calcCommit(){
-    if(!calcState.expr) return;
+    if(!calcState.expr||calcState.justEq) return;
+    calcState.expr=calcState.expr.replace(/[+\-×÷−^(]+$/,'');
+    if(!calcState.expr){ calcShow(); return; }
     var v;
     try{ v=calcEval(calcState.expr); }catch(e){ $('calcOut').textContent='غلط في العملية'; return; }
     calcState.hist.unshift({expr:calcState.expr,out:calcFmt(v),val:v});
     calcState.hist=calcState.hist.slice(0,20);
     try{ localStorage.setItem(LSK+'calcHist',JSON.stringify(calcState.hist)); }catch(e){}
+    calcState.shownEq=calcState.expr+' = '+calcFmt(v);
     calcState.expr=String(Math.round(v*1e10)/1e10);
+    calcState.justEq=true;
     calcHistRender(); calcShow();
   }
   function calcKey(k){
-    if(k==='C') calcState.expr='';
-    else if(k==='⌫'){
+    if(k==='C'){ calcState.expr=''; calcState.justEq=false; calcState.shownEq=''; calcShow(); return; }
+    if(k==='='){ calcCommit(); return; }
+    if(calcState.justEq){
+      if(/^[0-9]$/.test(k)||k==='000'||k==='.'||k==='('||k==='π'||k==='e'||/^(sqrt|sin|cos|tan|log|ln|abs)\($/.test(k)){
+        calcState.expr=(k==='.'?'0.':k);
+        calcState.justEq=false; calcState.shownEq=''; calcShow(); return;
+      }
+      if(k===')') return;
+      if(k!=='±'&&k!=='⌫'){ calcState.justEq=false; calcState.shownEq=''; }
+    }
+    if(k==='⌫'){
+      calcState.justEq=false; calcState.shownEq='';
       calcState.expr=calcState.expr.replace(/(sqrt|sin|cos|tan|log|ln|abs)\($/,'').replace(/.$/,'');
       if(/(sqrt|sin|cos|tan|log|ln|abs)$/.test(calcState.expr)) calcState.expr=calcState.expr.replace(/(sqrt|sin|cos|tan|log|ln|abs)$/,'');
     }
-    else if(k==='='){ calcCommit(); return; }
     else if(k==='±'){
-      calcState.expr=calcState.expr.charAt(0)==='-'?calcState.expr.slice(1):'-'+calcState.expr;
+      calcState.shownEq='';
+      if(calcState.expr) calcState.expr=calcState.expr.charAt(0)==='-'?calcState.expr.slice(1):'-'+calcState.expr;
     }
-    else if('+-×÷−^'.indexOf(k)>=0&&/[+\-×÷−^]$/.test(calcState.expr)){
-      calcState.expr=calcState.expr.slice(0,-1)+k;
+    else if(k==='.'){
+      var seg=calcState.expr.split(/[+\-×÷−^(]/).pop();
+      if(seg.indexOf('.')>=0) return;
+      calcState.expr+=(!calcState.expr||/[+\-×÷−^(]$/.test(calcState.expr))?'0.':'.';
     }
-    else calcState.expr+=k;
+    else if('+-×÷−^'.indexOf(k)>=0){
+      if(!calcState.expr){ if(k==='−') calcState.expr='−'; }
+      else if(/\($/.test(calcState.expr)){ if(k==='−') calcState.expr+='−'; }
+      else if(/[×÷^]−$/.test(calcState.expr)) calcState.expr=calcState.expr.slice(0,-2)+k;
+      else if(/[+\-×÷−^]$/.test(calcState.expr)){
+        if(k==='−'&&/[×÷^]$/.test(calcState.expr)) calcState.expr+='−';
+        else calcState.expr=calcState.expr.slice(0,-1)+k;
+      }
+      else calcState.expr+=k;
+    }
+    else{
+      if((/^[0-9]$/.test(k)||k==='000'||k==='('||k==='π'||k==='e'||/^(sqrt|sin|cos|tan|log|ln|abs)\($/.test(k))&&/[)%!πe]$/.test(calcState.expr)) calcState.expr+='×';
+      calcState.expr+=k;
+    }
     calcShow();
   }
   function calcMoneyRender(){
@@ -3649,7 +3682,7 @@ input[type=range]{touch-action:pan-x}
     $('calcOutBtn').style.display=perm('calcToMove')?'':'none';
     if(fromAmt){
       var cur=parseFloat(normDigits($('mAmt').value).replace(/,/g,''));
-      if(cur>0&&!calcState.expr) calcState.expr=String(cur);
+      if(cur>0&&!calcState.expr){ calcState.expr=String(cur); calcState.shownEq=''; }
     }
     calcHistRender(); calcShow();
     $('calcModal').classList.add('open');
@@ -5080,14 +5113,36 @@ input[type=range]{touch-action:pan-x}
     var mv=e.target.closest?e.target.closest('[data-moneyval]'):null;
     if(mv){
       var v=parseFloat(mv.getAttribute('data-moneyval'));
-      calcState.expr=String(Math.round(v*100)/100); calcShow();
+      calcState.expr=String(Math.round(v*100)/100); calcState.justEq=true; calcState.shownEq=''; calcShow();
       return say('بقت النتيجة '+fmt(v),true);
     }
     var hr=e.target.closest?e.target.closest('[data-calchist]'):null;
     if(hr){
       var h=calcState.hist[+hr.getAttribute('data-calchist')];
-      if(h){ calcState.expr=String(h.val); calcShow(); }
+      if(h){
+        var hv=(typeof h.val==='number'&&isFinite(h.val))?h.val:NaN;
+        if(!isFinite(hv)){ try{ hv=calcEval(h.expr); }catch(e){} }
+        if(isFinite(hv)){
+          calcState.expr=String(Math.round(hv*1e10)/1e10);
+          calcState.shownEq=(h.expr||calcState.expr)+' = '+(h.out||calcFmt(hv));
+          calcState.justEq=true;
+          calcTab('calc'); calcShow();
+          var sheet=$('calcModal').querySelector('.calc-sheet');
+          if(sheet){ try{ sheet.scrollTo({top:0,behavior:'smooth'}); }catch(e){ sheet.scrollTop=0; } }
+        }
+      }
     }
+  });
+  /* calcKeyboard: الكيبورد على الكمبيوتر وانت فاتح الحاسبة */
+  document.addEventListener('keydown',function(e){
+    if(!$('calcModal').classList.contains('open')) return;
+    var t=e.target;
+    if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)){ if(e.key==='Escape') closeCalc(); return; }
+    var map={'*':'×','/':'÷','-':'−','Enter':'=','=':'=','Backspace':'⌫','Delete':'C','Escape':'CLOSE'};
+    var k=map[e.key]||e.key;
+    if(k==='CLOSE'){ closeCalc(); return; }
+    if(/^[0-9]$/.test(k)||'+×÷−.%()^!'.indexOf(k)>=0){ e.preventDefault(); calcKey(k); }
+    else if(k==='='||k==='⌫'||k==='C'){ e.preventDefault(); calcKey(k); }
   });
   ['calcMoneyAmt','calcMoneyPct','calcMoneyPeople'].forEach(function(id){
     $(id).addEventListener('input',calcMoneyRender);
