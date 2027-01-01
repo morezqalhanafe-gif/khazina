@@ -1,5 +1,5 @@
 /* الخزينة: نسخة أوفلاين على الجهاز */
-var CACHE='khazina-offline-v4';
+var CACHE='khazina-offline-v7';
 var CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icons/icon-1.png','./icons/icon-2.png','./icons/icon-3.png','./icons/icon-4.png','./icons/icon-5.png','./icons/icon-6.png',
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
   'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js',
