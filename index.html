@@ -1272,28 +1272,57 @@ input[type=range]{touch-action:pan-x}
   </div>
 
   <div id="secSync">
-    <div class="sub-h">المزامنة اللحظية بين كل الأجهزة <span style="font-size:11px;opacity:.75">(نسخة مزامنة 73)</span></div>
-    <div class="muted" style="margin-bottom:6px">افتح نفس رابط البرنامج على كل الأجهزة. فعّل المزامنة أول مرة من الجهاز اللي عليه البيانات الصح، وبعدين اعرض QR وصوّره بكاميرا باقي الأجهزة، أو انسخ رابط الربط وافتحه عليها، هتنضم لوحدها من غير ما تمس البيانات. أي وارد أو منصرف أو تعديل أو حذف هيظهر عند الكل في نفس اللحظة، ولو النت قطع على جهاز بيكمل شغل وبيتزامن لما يرجع.</div>
+    <div class="sub-h">المزامنة اللحظية بين كل الأجهزة <span style="font-size:11px;opacity:.75">(نسخة مزامنة 76)</span></div>
+    <div class="muted" style="margin-bottom:6px">🔒 بيانات الربط مخفية ومقفولة برقم المسؤول، عشان محدش يلعب فيها ولا تظهر في صورة. المزامنة نفسها شغالة لوحدها من غير ما تفتح القفل. افتحه بس لما تربط جهاز جديد أو تغيّر حاجة.</div>
     <div class="row">
-      <div class="field"><label for="syncDeviceName">اسم الجهاز ده</label><input id="syncDeviceName" placeholder="مثال: تليفون المحل" autocomplete="off"></div>
-      <div class="field"><label for="syncCode">كود المزامنة السري</label><input id="syncCode" placeholder="الكود أو الصق رابط الربط كله هنا" autocomplete="off"></div>
-      <button type="button" class="ghost" id="btnSyncGen">توليد كود قوي</button>
+      <button type="button" class="ghost" id="btnSyncUnlock">🔒 فتح قفل المزامنة (للمسؤول)</button>
+      <button type="button" class="ghost" id="btnSyncLockNow" style="display:none">🔐 اقفلها دلوقتي</button>
     </div>
-    <div class="row"><textarea id="fbCfg" rows="3" placeholder="الصق بيانات Firebase هنا (firebaseConfig)" style="flex:1"></textarea></div>
-    <div class="row">
-      <button type="button" id="btnSyncOn">☁️ تفعيل المزامنة على الجهاز ده</button>
-      <button type="button" id="btnSyncLink">🔗 نسخ رابط ربط باقي الأجهزة</button>
-      <button type="button" id="btnSyncQR">📷 إظهار QR لربط جهاز تاني</button>
-      <button type="button" class="ghost" id="btnSyncRules">نسخ قواعد Firestore</button>
-      <button type="button" class="ghost" id="btnSyncOff">إيقاف على الجهاز ده</button>
+    <div id="syncSecretBox" style="display:none">
+      <div class="row">
+        <div class="field"><label for="syncDeviceName">اسم الجهاز ده</label><input id="syncDeviceName" placeholder="مثال: تليفون المحل" autocomplete="off"></div>
+        <div class="field"><label for="syncCode">كود المزامنة السري</label><input id="syncCode" type="password" placeholder="الكود أو الصق رابط الربط كله هنا" autocomplete="off"></div>
+        <button type="button" class="ghost" id="btnSyncEye">👁 إظهار</button>
+        <button type="button" class="ghost" id="btnSyncGen">توليد كود قوي</button>
+      </div>
+      <div class="row"><button type="button" class="ghost" id="btnFbCfgToggle">⚙ بيانات Firebase المتقدمة (مخفية)</button></div>
+      <div class="row" id="fbCfgRow" style="display:none"><textarea id="fbCfg" rows="3" placeholder="الصق بيانات Firebase هنا (firebaseConfig)" style="flex:1"></textarea></div>
+      <div class="row">
+        <button type="button" id="btnSyncOn">☁️ تفعيل المزامنة على الجهاز ده</button>
+        <button type="button" id="btnSyncLink">🔗 نسخ رابط ربط باقي الأجهزة</button>
+        <button type="button" id="btnSyncQR">📷 إظهار QR لربط جهاز تاني</button>
+        <button type="button" class="ghost" id="btnSyncOff">إيقاف على الجهاز ده</button>
+      </div>
+      <div id="syncQrBox" style="display:none;text-align:center;margin-top:10px">
+        <div id="syncQr" style="display:inline-block;background:#fff;padding:14px;border-radius:14px;line-height:0"></div>
+        <div class="muted" style="margin-top:6px">صوّر الكود ده بكاميرا التليفون التاني، ودوس على الرابط اللي هيظهر فوق، هيبعت طلب موافقة ويظهر عندك على جهازك، ومش هيدخل غير لما توافق. الكود ده زي كلمة السر، ما تصوّرهوش لحد غريب.</div>
+        <button type="button" class="ghost" id="btnSyncQrHide" style="margin-top:6px">إخفاء QR</button>
+      </div>
     </div>
-    <div id="syncQrBox" style="display:none;text-align:center;margin-top:10px">
-      <div id="syncQr" style="display:inline-block;background:#fff;padding:14px;border-radius:14px;line-height:0"></div>
-      <div class="muted" style="margin-top:6px">صوّر الكود ده بكاميرا التليفون التاني، ودوس على الرابط اللي هيظهر فوق، هينضم لوحده. الكود ده زي كلمة السر، ما تصوّرهوش لحد غريب.</div>
-      <button type="button" class="ghost" id="btnSyncQrHide" style="margin-top:6px">إخفاء QR</button>
+    <div id="deviceBox" style="display:none;margin-top:10px;border:1px solid var(--line);border-radius:14px;padding:10px">
+      <div class="sub-h">📱 موافقة الأجهزة</div>
+      <div class="muted" id="deviceBoxHint" style="margin-bottom:6px"></div>
+      <button type="button" class="ghost" id="btnClaimOwner" style="display:none">🛡 سجّل الجهاز ده كجهاز المسؤول الأساسي</button>
+      <div id="deviceReqList"></div>
+      <div id="deviceOkList"></div>
+      <div class="msg" id="deviceMsg"></div>
     </div>
     <div class="muted" id="syncPresence" style="margin-top:6px"></div>
     <div class="msg" id="syncMsg"></div>
+  </div>
+  <div id="secAutoLock">
+    <div class="sub-h">⏱ القفل التلقائي</div>
+    <div class="muted" style="margin-bottom:6px">لو ما لمستش البرنامج المدة دي، يقفل لوحده ويرجع لشاشة الرقم السري، عشان ما تتكتبش حاجة بالغلط. أي لمسة أو كتابة تبدأ العد من الأول. تغيير المدة للمسؤول وبيسري على كل الأجهزة.</div>
+    <div class="row">
+      <div class="field"><label for="autoLockMins">يقفل بعد عدم استخدام</label>
+      <select id="autoLockMins">
+        <option value="1">دقيقة واحدة</option>
+        <option value="2">دقيقتين</option>
+        <option value="5">٥ دقايق</option>
+        <option value="0">ما يقفلش لوحده</option>
+      </select></div>
+    </div>
+    <div class="msg" id="autoLockMsg"></div>
   </div>
   <div id="secBio">
     <div class="sub-h">بصمة الوجه والإصبع</div>
@@ -1308,6 +1337,23 @@ input[type=range]{touch-action:pan-x}
   </div>
 </div></div>
 
+<div id="autoLockWarn" style="display:none;position:fixed;top:10px;left:10px;right:10px;z-index:1400;background:#fff7d1;color:#111;border-radius:12px;padding:10px;text-align:center;font-weight:900;box-shadow:0 6px 20px rgba(0,0,0,.25)"></div>
+<div id="deviceReqBanner" style="display:none;position:fixed;left:10px;right:10px;bottom:74px;z-index:1200;background:#12233f;color:#fff;border-radius:14px;padding:10px;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px;font-weight:800">
+  <span id="deviceReqTxt" style="flex:1">📱 فيه جهاز جديد طالب يدخل الخزينة</span>
+  <button type="button" id="btnDeviceReqOpen">شوف الطلب</button>
+  <button type="button" class="ghost" id="btnDeviceReqHide">إخفاء</button>
+</div>
+<div id="deviceGate" style="display:none;position:fixed;inset:0;z-index:1500;background:rgba(7,13,31,.97);color:#fff;padding:22px 16px;overflow:auto">
+  <div style="margin:auto;width:100%;max-width:430px;text-align:center;padding-top:8vh">
+    <div style="font-size:44px">📱</div>
+    <h2 style="margin:8px 0">مستني موافقة المسؤول</h2>
+    <div id="deviceGateTxt" style="color:#c7d4f2;line-height:1.8;margin-bottom:14px">الجهاز ده بعت طلب دخول، والطلب هيظهر على جهاز المسؤول. مش هيتفتح ولا هيشوف البيانات غير لما المسؤول يوافق من جهازه.</div>
+    <div class="field" style="text-align:right"><label for="deviceGateName" style="color:#c7d4f2">اسم الجهاز ده (هيظهر للمسؤول)</label><input id="deviceGateName" placeholder="مثال: تليفون خالد" autocomplete="off"></div>
+    <button type="button" id="btnDeviceGateSend" style="width:100%;margin-top:10px">📨 ابعت / حدّث طلب الموافقة</button>
+    <button type="button" class="ghost" id="btnDeviceGateAdmin" style="width:100%;margin-top:8px">🛡 أنا المسؤول، دخول لتفعيل الجهاز ده</button>
+    <div class="msg" id="deviceGateMsg"></div>
+  </div>
+</div>
 <div id="autoBkBanner" style="display:none">
   <span id="autoBkTxt">⏰ اتعملت النسخة الأوتوماتيك</span>
   <button type="button" id="btnAutoCloud">💾 حفظ / إرسال النسخة</button>
@@ -1642,7 +1688,9 @@ input[type=range]{touch-action:pan-x}
   }
   function saveLocal(c){ try{ localStorage.setItem(LSK+c,JSON.stringify(S[c])); }catch(e){} }
   function withId(d){ var o=Object.assign({},d.data()); o.id=o.id||d.id; return o; }
+  var subscribed=false;
   function subscribe(){
+    if(subscribed) return; subscribed=true;
     ['boxes','accounts','items','moves','users','chats','alerts','calls','chunks'].forEach(function(c){
       db.collection(c).onSnapshot(function(s){
         S[c]=(s.docs||[]).map(withId);
@@ -1655,6 +1703,7 @@ input[type=range]{touch-action:pan-x}
     });
     db.doc('settings/theme').onSnapshot(function(s){ if(s&&s.exists){ theme=Object.assign({},DEFAULT_THEME,s.data()); try{localStorage.setItem(LSK+'theme',JSON.stringify(theme));}catch(e){} } applyTheme(); });
     db.doc('settings/push').onSnapshot(function(s){ if(s&&s.exists&&s.data().url) setPushUrl(s.data().url); });
+    db.doc('settings/autolock').onSnapshot(function(s){ if(s&&s.exists&&typeof s.data().mins!=='undefined') setAutoLockMins(s.data().mins,false); });
     db.doc('settings/admin').onSnapshot(function(s){ if(s&&s.exists){ adminHash=s.data().hash||adminHash; if(typeof s.data().name==='string'){ adminName=s.data().name; try{ localStorage.setItem(LSK+'adminName',adminName); }catch(e){} if(isAdmin&&currentUser) currentUser.name=adminLabel(); } } try{ if(adminHash)localStorage.setItem(LSK+'admin',adminHash); }catch(e){} renderAdmin(); renderLockUsers(); });
     db.doc('settings/factory').onSnapshot(function(s){ if(s&&s.exists) factoryHash=s.data().hash||factoryHash; try{ if(factoryHash)localStorage.setItem(LSK+'factory',factoryHash); }catch(e){} renderFactoryPinLabel(); });
     db.doc('settings/columns').onSnapshot(function(s){ colOrder=validCols(s&&s.exists?s.data().order:null); if(s&&s.exists&&s.data().widths) colWidths=validWidths(s.data().widths); try{localStorage.setItem(LSK+'cols',JSON.stringify(colOrder));localStorage.setItem(LSK+'colw',JSON.stringify(colWidths));}catch(e){} renderDay(); renderColList(); });
@@ -1828,8 +1877,44 @@ input[type=range]{touch-action:pan-x}
     $('lockMsg').textContent=t; lockPin=''; updateDots();
     var c=$('lockCard'); c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
   }
+  /* ---------- القفل التلقائي بعد عدم الاستخدام ---------- */
+  var autoLockMins=2;
+  try{ var _alm=localStorage.getItem(LSK+'autoLockMins'); if(_alm!==null&&[0,1,2,5].indexOf(+_alm)>=0) autoLockMins=+_alm; }catch(e){}
+  var lastActivityAt=Date.now();
+  function renderAutoLock(){ if($('autoLockMins')){ $('autoLockMins').value=String(autoLockMins); $('autoLockMins').disabled=!isAdmin; } }
+  function setAutoLockMins(v,remote){
+    v=+v; if([0,1,2,5].indexOf(v)<0) v=2;
+    autoLockMins=v;
+    try{ localStorage.setItem(LSK+'autoLockMins',String(v)); }catch(e){}
+    renderAutoLock(); lastActivityAt=Date.now();
+    if(remote&&useDb) db.doc('settings/autolock').set({mins:v}).catch(function(){});
+  }
+  function touchActivity(){ lastActivityAt=Date.now(); var w=$('autoLockWarn'); if(w) w.style.display='none'; }
+  function checkAutoLock(){
+    if(!currentUser||!autoLockMins) return;
+    if(typeof localStream!=='undefined'&&localStream){ lastActivityAt=Date.now(); return; }
+    if($('ringInModal')&&$('ringInModal').style.display==='flex'){ lastActivityAt=Date.now(); return; }
+    if($('deviceGate')&&$('deviceGate').style.display==='block'){ lastActivityAt=Date.now(); return; }
+    var left=autoLockMins*60000-(Date.now()-lastActivityAt);
+    if(left<=0){ var w=$('autoLockWarn'); if(w) w.style.display='none'; lockProgram(); return; }
+    var warn=$('autoLockWarn');
+    if(warn){
+      if(left<=15000){ warn.textContent='⏱ البرنامج هيقفل بعد '+Math.ceil(left/1000)+' ثانية لو ما لمستش الشاشة'; warn.style.display='block'; }
+      else warn.style.display='none';
+    }
+  }
+  ['pointerdown','touchstart','keydown','input','wheel'].forEach(function(ev){
+    document.addEventListener(ev,touchActivity,{passive:true,capture:true});
+  });
+  setInterval(checkAutoLock,1000);
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden) checkAutoLock(); });
+  if($('autoLockMins')) $('autoLockMins').addEventListener('change',function(){
+    if(!isAdmin){ renderAutoLock(); return setMsg('autoLockMsg','تغيير مدة القفل التلقائي للمسؤول بس',false); }
+    setAutoLockMins(this.value,true);
+    setMsg('autoLockMsg',autoLockMins?('✅ البرنامج هيقفل لوحده بعد '+(autoLockMins===1?'دقيقة':autoLockMins===2?'دقيقتين':'٥ دقايق')+' من عدم الاستخدام، على كل الأجهزة'):'اتوقف القفل التلقائي على كل الأجهزة',true);
+  });
   function loginAs(user,admin){
-    currentUser=user; isAdmin=!!admin; lockPin=''; updateDots(); $('lockMsg').textContent='';
+    currentUser=user; isAdmin=!!admin; lastActivityAt=Date.now(); renderAutoLock(); if(typeof renderDeviceBox==='function') renderDeviceBox(); if(typeof renderDeviceReqBanner==='function') renderDeviceReqBanner(); if(admin&&typeof maybeClaimOwner==='function') maybeClaimOwner(); if(typeof renderDeviceGate==='function') renderDeviceGate(); lockPin=''; updateDots(); $('lockMsg').textContent='';
     $('lock').classList.add('hidden');
     if(!perm('viewOldDays')){ $('dayPick').value=todayKey(); $('dayTo').value=todayKey(); }
     render(); doSettlement();
@@ -1860,6 +1945,10 @@ input[type=range]{touch-action:pan-x}
     lockError('الاسم أو الرقم السري غلط');
   }
   function lockProgram(){
+    if($('autoLockWarn')) $('autoLockWarn').style.display='none';
+    if($('deviceReqBanner')) $('deviceReqBanner').style.display='none';
+    if($('pinConfirmModal')&&$('pinConfirmModal').style.display==='flex'&&typeof closePinConfirm==='function') closePinConfirm(false);
+    if(typeof lockSyncBox==='function') lockSyncBox();
     if(typeof stopWake==='function') stopWake(true);
     currentUser=null; isAdmin=false; lockPin=''; updateDots(); $('lockMsg').textContent='';
     closeModal(); $('setModal').classList.remove('open');
@@ -1911,7 +2000,7 @@ input[type=range]{touch-action:pan-x}
     if($('btnRing')) $('btnRing').style.display=perm('ringUsers')?'':'none';
     if($('btnChat')) $('btnChat').style.display=perm('chatUsers')?'':'none';
     if($('secSync')) $('secSync').style.display=perm('syncSettings')?'':'none';
-    if($('secBio')) $('secBio').style.display=perm('bioSettings')?'':'none';
+    if($('secBio')) $('secBio').style.display=perm('bioSettings')?'':'none'; renderAutoLock(); if(typeof renderDeviceBox==='function') renderDeviceBox();
     if($('sync')) $('sync').style.display=perm('viewSyncStatus')?'':'none';
     if($('accPick')&&$('accPick').closest('.field')) $('accPick').closest('.field').style.display=perm('searchAccounts')?'':'none';
     if($('itemPick')&&$('itemPick').closest('.field')) $('itemPick').closest('.field').style.display=perm('searchAccounts')?'':'none';
@@ -5175,7 +5264,7 @@ input[type=range]{touch-action:pan-x}
   });
   $('btnSettings').addEventListener('click',function(){
     if(!perm('openSettings')) return say('ما عندكش صلاحية فتح الإعدادات',false);
-    renderSettings(); renderAdmin(); renderColList();
+    renderSettings(); renderAdmin(); renderColList(); renderAutoLock(); if(typeof renderDeviceBox==='function') renderDeviceBox();
     $('setModal').classList.add('open');
   });
   $('btnRestoreDay').addEventListener('click',function(){
@@ -5260,8 +5349,8 @@ input[type=range]{touch-action:pan-x}
       setMsg('factoryMsg','ما اتصفرش، جرب تاني',false);
     });
   });
-  $('setClose').addEventListener('click',function(){ $('setModal').classList.remove('open'); });
-  $('setModal').addEventListener('click',function(e){ if(e.target===$('setModal')) $('setModal').classList.remove('open'); });
+  $('setClose').addEventListener('click',function(){ if(typeof lockSyncBox==='function') lockSyncBox(); $('setModal').classList.remove('open'); });
+  $('setModal').addEventListener('click',function(e){ if(e.target===$('setModal')){ if(typeof lockSyncBox==='function') lockSyncBox(); $('setModal').classList.remove('open'); } });
   $('colList').addEventListener('click',function(e){ var w=e.target.closest('[data-colw]'); if(w){ resizeCol(w.getAttribute('data-colw'),+w.getAttribute('data-dir')); return; } var b=e.target.closest('[data-colmove]'); if(b) moveCol(b.getAttribute('data-colmove'),+b.getAttribute('data-dir')); });
   $('dayFoot').addEventListener('click',function(e){ var w=e.target.closest('[data-colw]'); if(w){ resizeCol(w.getAttribute('data-colw'),+w.getAttribute('data-dir')); return; } var b=e.target.closest('[data-colmove]'); if(b){ moveCol(b.getAttribute('data-colmove'),+b.getAttribute('data-dir')); return; } var td=e.target.closest('td[data-col]'); if(td&&perm('editColumns')){ var k=td.getAttribute('data-col'); window.__selCol=(window.__selCol===k)?null:k; renderDay(); } }); var colDrag=null;
   $('colHead').addEventListener('click',function(e){
@@ -6060,7 +6149,7 @@ input[type=range]{touch-action:pan-x}
   function syncFail(e){
     var code=e&&e.code?String(e.code):'';
     if(code.indexOf('permission')>=0)
-      syncStatus('المزامنة واقفة: قواعد Firestore رافضة. انسخ القواعد من زرار "نسخ قواعد Firestore" وحطها في Firebase Console ثم Publish',false);
+      syncStatus('المزامنة واقفة: الجهاز ده لسه مش موافق عليه، أو إعدادات Firebase رافضة الاتصال. راجع موافقة الأجهزة في الإعدادات',false);
     else if(code.indexOf('unavailable')>=0||!navigator.onLine)
       syncStatus('مفيش نت دلوقتي، شغال على الجهاز وهيتزامن لوحده لما النت يرجع',false);
     else syncStatus('المزامنة ما اشتغلتش: اتأكد من النت ومن بيانات Firebase وكود المزامنة ('+(code||'no-code')+') - '+String((e&&e.message)||(e&&e.type)||e||'').slice(0,140),false);
@@ -6156,6 +6245,7 @@ input[type=range]{touch-action:pan-x}
     if(adminHash) writes.push([room.collection('settings').doc('admin'),{hash:adminHash}]);
     if(factoryHash) writes.push([room.collection('settings').doc('factory'),{hash:factoryHash}]);
     writes.push([room.collection('settings').doc('theme'),theme]);
+    writes.push([room.collection('settings').doc('autolock'),{mins:autoLockMins}]);
     writes.push([room.collection('settings').doc('columns'),{order:colOrder,widths:colWidths}]);
     writes.push([room.collection('settings').doc('reopened'),{day:reopenedDay}]);
     writes.push([room.collection('settings').doc('meta'),{createdAt:Date.now(),createdBy:syncDeviceName(),version:2}]);
@@ -6172,6 +6262,7 @@ input[type=range]{touch-action:pan-x}
     return chain;
   }
   function startPresence(room){
+    if(presenceStarted) return; presenceStarted=true;
     var ref=room.collection('presence').doc(syncDeviceId());
     function beat(){
       ref.set({name:syncDeviceName(),lastSeen:Date.now(),online:true}).catch(function(){});
@@ -6193,14 +6284,255 @@ input[type=range]{touch-action:pan-x}
         (syncOnlineNames.length?' ('+syncOnlineNames.join('، ')+')':'');
     },function(){});
   }
-  function startSync(cfg,code,mode){
-    if(syncRoom&&syncActiveCode===code&&useDb){ syncStatus('✅ المزامنة شغالة لحظيًا على الجهاز ده'); return Promise.resolve(); }
+  /* ---------- موافقة الأجهزة: الطلب من الجهاز الجديد والموافقة من جهاز المسؤول ---------- */
+  var authUid='', deviceStatus='', ownerUids=null, ownerLoaded=false, deviceLoaded=false;
+  var deviceGateDismissed=false, roomSyncStarted=false, presenceStarted=false, syncMode='auto';
+  var devicesList=[], deviceListListening=false, deviceListenersAttached=false, authUnavailable=false;
+  var claimingOwner=false, lastPendingCount=0;
+  function isOwnerDevice(){ return !!authUid&&Array.isArray(ownerUids)&&ownerUids.indexOf(authUid)>=0; }
+  function cacheApproval(){ try{ localStorage.setItem(LSK+'approvedFor',syncActiveCode+':'+authUid); }catch(e){} }
+  function clearApprovalCache(){ try{ localStorage.removeItem(LSK+'approvedFor'); }catch(e){} }
+  function cachedApproved(){ try{ return !!authUid&&localStorage.getItem(LSK+'approvedFor')===(syncActiveCode+':'+authUid); }catch(e){ return false; } }
+  function renderDeviceGate(){
+    var g=$('deviceGate'); if(!g) return;
+    if(!authUid||!deviceLoaded||!ownerLoaded||deviceStatus==='approved'||isOwnerDevice()){ g.style.display='none'; return; }
+    if(deviceGateDismissed&&!currentUser){ g.style.display='none'; return; }
+    if(isAdmin&&ownerUids&&ownerUids.length===0){ g.style.display='none'; return; }
+    g.style.display='block';
+    var t=$('deviceGateTxt');
+    if(t){
+      if(ownerUids&&ownerUids.length===0)
+        t.textContent='لسه ما فيش جهاز مسؤول أساسي متسجل. افتح البرنامج على جهاز المسؤول وادخل كمسؤول الأول عشان يسجل نفسه، وبعدين الجهاز ده يبعت طلب والموافقة تبقى من هناك.';
+      else if(deviceStatus==='rejected')
+        t.textContent='المسؤول رفض طلب الجهاز ده. لو ده بالغلط، عدّل اسم الجهاز ودوس ابعت طلب تاني، والموافقة لازم تيجي من جهاز المسؤول.';
+      else if(deviceStatus==='revoked')
+        t.textContent='المسؤول لغى موافقة الجهاز ده، فالمزامنة وقفت عليه. لو عايز ترجع، ابعت طلب تاني والموافقة لازم تيجي من جهاز المسؤول.';
+      else
+        t.textContent='الجهاز ده بعت طلب دخول، والطلب ظاهر دلوقتي على جهاز المسؤول. مش هيتفتح ولا هيشوف البيانات غير لما المسؤول يوافق من جهازه هو.';
+    }
+    var n=$('deviceGateName');
+    if(n&&document.activeElement!==n) n.value=syncDeviceName();
+  }
+  function deviceWhen(ts){ return ts?(fmtDateAr(ts)+' · '+timeStr(ts)):''; }
+  function renderDeviceBox(){
+    var box=$('deviceBox'); if(!box) return;
+    if(!isAdmin||!authUid){ box.style.display='none'; return; }
+    box.style.display='';
+    var hint=$('deviceBoxHint'), claim=$('btnClaimOwner');
+    if(claim) claim.style.display=(ownerLoaded&&ownerUids&&ownerUids.length===0)?'':'none';
+    if(hint){
+      if(!ownerLoaded) hint.textContent='بيتأكد من حالة موافقة الأجهزة…';
+      else if(ownerUids&&ownerUids.length===0) hint.textContent='الجهاز ده لسه ما اتسجلش كجهاز مسؤول أساسي. دوس الزرار اللي تحت مرة واحدة، وبعدها طلبات الأجهزة الجديدة هتظهر هنا وتوافق عليها من الجهاز ده.';
+      else if(!isOwnerDevice()) hint.textContent='انت داخل كمسؤول، بس الجهاز ده مش جهاز المسؤول الأساسي، فالموافقة على الأجهزة الجديدة لازم تيجي من الجهاز الأساسي.';
+      else hint.textContent='طلبات الأجهزة الجديدة بتظهر هنا، والموافقة أو الرفض من الجهاز ده. الجهاز اللي مش موافق عليه ما يقدرش يشوف البيانات ولا يكتب فيها.';
+    }
+    var req=$('deviceReqList'), ok=$('deviceOkList');
+    if(!isOwnerDevice()){ if(req) req.innerHTML=''; if(ok) ok.innerHTML=''; return; }
+    var pend=devicesList.filter(function(d){ return d.status==='pending'; })
+      .sort(function(a,b){ return (a.requestedAt||0)-(b.requestedAt||0); });
+    var appr=devicesList.filter(function(d){ return d.status==='approved'; })
+      .sort(function(a,b){ return String(a.name||'').localeCompare(String(b.name||''),'ar'); });
+    var other=devicesList.filter(function(d){ return d.status==='rejected'||d.status==='revoked'; });
+    function row(d,btns,sub){
+      return '<div class="userrow"><div class="uname">📱 '+esc(d.name||'جهاز')+(d.uid===authUid?' (الجهاز ده)':'')+
+        (ownerUids.indexOf(d.uid)>=0?' · 🛡 يقدر يوافق':'')+'</div>'+
+        '<div class="muted">'+esc(sub)+'</div><div class="row" style="gap:6px;margin-top:6px">'+btns+'</div></div>';
+    }
+    if(req) req.innerHTML=(pend.length?'<div class="sub-h" style="margin-top:8px">طلبات مستنية موافقتك ('+pend.length+')</div>':'')+
+      pend.map(function(d){
+        return row(d,'<button type="button" data-dev-act="approve" data-dev-uid="'+esc(d.uid)+'">✅ موافقة</button>'+
+          '<button type="button" class="ghost" data-dev-act="reject" data-dev-uid="'+esc(d.uid)+'">رفض</button>',
+          'طلب الدخول: '+deviceWhen(d.requestedAt));
+      }).join('');
+    if(ok) ok.innerHTML=(appr.length?'<div class="sub-h" style="margin-top:8px">الأجهزة الموافق عليها ('+appr.length+')</div>':'')+
+      appr.map(function(d){
+        var btns='';
+        if(d.uid!==authUid){
+          btns+='<button type="button" class="ghost" data-dev-act="revoke" data-dev-uid="'+esc(d.uid)+'">إلغاء الموافقة</button>';
+          btns+=ownerUids.indexOf(d.uid)>=0
+            ?'<button type="button" class="ghost" data-dev-act="unapprover" data-dev-uid="'+esc(d.uid)+'">شيل صلاحية الموافقة</button>'
+            :'<button type="button" class="ghost" data-dev-act="approver" data-dev-uid="'+esc(d.uid)+'">خليه يقدر يوافق</button>';
+        }
+        return row(d,btns,'آخر ظهور: '+deviceWhen(d.lastSeen));
+      }).join('')+
+      other.map(function(d){
+        return row(d,'<button type="button" class="ghost" data-dev-act="approve" data-dev-uid="'+esc(d.uid)+'">✅ موافقة دلوقتي</button>',
+          d.status==='rejected'?'اترفض قبل كده':'اتلغت موافقته قبل كده');
+      }).join('');
+  }
+  function renderDeviceReqBanner(){
+    var b=$('deviceReqBanner'); if(!b) return;
+    var pend=devicesList.filter(function(d){ return d.status==='pending'; }).length;
+    if(pend>0&&isAdmin&&currentUser){
+      $('deviceReqTxt').textContent='📱 فيه '+pend+' جهاز جديد طالب يدخل الخزينة، والموافقة من جهازك';
+      b.style.display='flex';
+    }else b.style.display='none';
+    return pend;
+  }
+  function listenDevices(){
+    if(deviceListListening||!syncRoom||!isOwnerDevice()) return;
+    deviceListListening=true;
+    syncRoom.collection('devices').onSnapshot(function(s){
+      devicesList=(s.docs||[]).map(function(d){ var o=d.data()||{}; o.uid=o.uid||d.id; return o; });
+      renderDeviceBox();
+      var pend=renderDeviceReqBanner();
+      if(pend>lastPendingCount&&isAdmin&&currentUser&&navigator.vibrate) navigator.vibrate([120,60,120]);
+      lastPendingCount=pend;
+    },function(e){ deviceListListening=false; });
+  }
+  function evaluateDeviceAccess(){
+    renderDeviceBox(); renderDeviceGate();
+    if(!syncRoom) return;
+    if(isOwnerDevice()||deviceStatus==='approved'){
+      cacheApproval();
+      if($('deviceGate')) $('deviceGate').style.display='none';
+      if(isOwnerDevice()) listenDevices();
+      if(roomSyncStarted){ useDb=true; return; }
+      startRoomSync(syncRoom,syncMode).catch(function(e){
+        if(db&&(!navigator.onLine||(e&&e.code==='unavailable'))){
+          useDb=true; subscribe(); applyRtNet();
+          syncStatus('📴 مفيش نت، شغال على الجهاز والحركات محفوظة وهتتبعت لوحدها لما النت يرجع',false);
+        }else syncFail(e);
+      });
+      return;
+    }
+    if(deviceLoaded&&ownerLoaded){
+      useDb=false;
+      if(deviceStatus==='rejected'||deviceStatus==='revoked') clearApprovalCache();
+      if(deviceStatus==='pending')
+        syncStatus('⏳ الجهاز ده مستني موافقة المسؤول من جهازه، والمزامنة واقفة لحد ما يوافق',false);
+      renderDeviceGate();
+    }
+  }
+  function maybeClaimOwner(){
+    if(!isAdmin||!authUid||!syncRoom||!ownerLoaded||claimingOwner) return;
+    if(isOwnerDevice()){
+      if(deviceStatus!=='approved'){
+        syncRoom.collection('devices').doc(authUid).set({uid:authUid,name:syncDeviceName(),deviceId:syncDeviceId(),
+          status:'approved',approvedAt:Date.now(),approvedBy:authUid,lastSeen:Date.now()},{merge:true})
+          .then(function(){ deviceStatus='approved'; evaluateDeviceAccess(); }).catch(function(e){ syncFail(e); });
+      }
+      return;
+    }
+    if(ownerUids&&ownerUids.length){ renderDeviceBox(); renderDeviceGate(); return; }
+    claimingOwner=true;
+    syncRoom.collection('settings').doc('owner').set({uids:[authUid],createdAt:Date.now(),deviceName:syncDeviceName()})
+      .then(function(){
+        ownerUids=[authUid];
+        return syncRoom.collection('devices').doc(authUid).set({uid:authUid,name:syncDeviceName(),deviceId:syncDeviceId(),
+          status:'approved',approvedAt:Date.now(),approvedBy:authUid,lastSeen:Date.now()},{merge:true});
+      })
+      .then(function(){
+        claimingOwner=false; deviceStatus='approved';
+        syncStatus('✅ الجهاز ده بقى جهاز المسؤول الأساسي. طلبات الأجهزة الجديدة هتظهر عندك هنا وتوافق عليها من جهازك');
+        evaluateDeviceAccess();
+      })
+      .catch(function(e){ claimingOwner=false; syncFail(e); });
+  }
+  function startRoomSync(room,mode){
+    if(roomSyncStarted){ useDb=true; applyRtNet(); return Promise.resolve(); }
+    roomSyncStarted=true;
+    return room.collection('settings').doc('meta').get().then(function(meta){
+      if(meta&&meta.exists){
+        useDb=true; subscribe(); applyRtNet(); startPresence(room);
+        syncStatus('✅ المزامنة شغالة لحظيًا، الجهاز ده موافق عليه ومنضم لبيانات السحابة');
+        return;
+      }
+      return room.collection('moves').limit(1).get().then(function(ms){
+        if(ms&&!ms.empty){
+          return room.collection('settings').doc('meta').set({createdAt:Date.now(),migrated:true,version:2}).then(function(){
+            useDb=true; subscribe(); applyRtNet(); startPresence(room);
+            syncStatus('✅ المزامنة شغالة لحظيًا على البيانات الموجودة في السحابة');
+          });
+        }
+        if(mode==='join'){
+          useDb=true; subscribe(); applyRtNet(); startPresence(room);
+          syncStatus('متصل وموافق عليك، بس لسه مفيش بيانات في السحابة. فعّل المزامنة الأول من الجهاز اللي عليه البيانات الصح',false);
+          return;
+        }
+        syncStatus('بيرفع بيانات الجهاز ده للسحابة أول مرة…');
+        return uploadAllToRoom(room).then(function(){
+          useDb=true; subscribe(); applyRtNet(); startPresence(room);
+          syncStatus('✅ اترفعت البيانات والمزامنة شغالة لحظيًا. انسخ رابط ربط باقي الأجهزة، وكل جهاز هيبعت طلب توافق عليه من هنا');
+        });
+      });
+    }).catch(function(e){ roomSyncStarted=false; throw e; });
+  }
+  if($('btnDeviceGateSend')) $('btnDeviceGateSend').addEventListener('click',function(){
+    var name=(($('deviceGateName')&&$('deviceGateName').value.trim())||syncDeviceName());
+    try{ localStorage.setItem(LSK+'deviceName',name); }catch(e){}
+    if($('syncDeviceName')) $('syncDeviceName').value=name;
+    if(!syncRoom||!authUid) return setMsg('deviceGateMsg','لسه بيتصل، استنى ثواني ودوس تاني',false);
+    syncRoom.collection('devices').doc(authUid).set({uid:authUid,name:name,deviceId:syncDeviceId(),
+      status:'pending',requestedAt:Date.now(),lastSeen:Date.now()},{merge:true})
+      .then(function(){ deviceStatus='pending'; setMsg('deviceGateMsg','✅ اتبعت الطلب. خليك فاتح الشاشة دي لحد ما المسؤول يوافق من جهازه',true); renderDeviceGate(); })
+      .catch(function(e){ setMsg('deviceGateMsg','الطلب ما اتبعتش، اتأكد من النت ودوس تاني',false); });
+  });
+  if($('btnDeviceGateAdmin')) $('btnDeviceGateAdmin').addEventListener('click',function(){
+    var name=(($('deviceGateName')&&$('deviceGateName').value.trim())||'');
+    if(name){ try{ localStorage.setItem(LSK+'deviceName',name); }catch(e){}
+      if($('syncDeviceName')) $('syncDeviceName').value=name;
+      if(syncRoom&&authUid) syncRoom.collection('devices').doc(authUid)
+        .set({name:name,lastSeen:Date.now()},{merge:true}).catch(function(){}); }
+    if(currentUser&&!isAdmin) lockProgram();
+    deviceGateDismissed=true;
+    if(isAdmin) maybeClaimOwner();
+    renderDeviceGate();
+  });
+  if($('btnClaimOwner')) $('btnClaimOwner').addEventListener('click',function(){ maybeClaimOwner(); });
+  if($('btnDeviceReqHide')) $('btnDeviceReqHide').addEventListener('click',function(){ $('deviceReqBanner').style.display='none'; });
+  if($('btnDeviceReqOpen')) $('btnDeviceReqOpen').addEventListener('click',function(){
+    $('deviceReqBanner').style.display='none';
+    if(!perm('openSettings')) return say('ما عندكش صلاحية فتح الإعدادات',false);
+    renderSettings(); renderAdmin(); renderColList(); renderDeviceBox();
+    $('setModal').classList.add('open');
+    setTimeout(function(){ if($('deviceBox')) $('deviceBox').scrollIntoView({behavior:'smooth',block:'center'}); },120);
+  });
+  if($('deviceBox')) $('deviceBox').addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('[data-dev-act]'):null;
+    if(!b||!syncRoom||!isOwnerDevice()) return;
+    var act=b.getAttribute('data-dev-act'), uid=b.getAttribute('data-dev-uid');
+    var ref=syncRoom.collection('devices').doc(uid);
+    function done(txt){ setMsg('deviceMsg',txt,true); }
+    function fail(){ setMsg('deviceMsg','ما اتنفذتش، اتأكد من النت وحاول تاني',false); }
+    if(act==='approve') ref.set({status:'approved',approvedAt:Date.now(),approvedBy:authUid},{merge:true})
+      .then(function(){ done('✅ وافقت على الجهاز، هيفتح عنده لوحده دلوقتي'); }).catch(fail);
+    else if(act==='reject') ref.set({status:'rejected',rejectedAt:Date.now(),rejectedBy:authUid},{merge:true})
+      .then(function(){ done('اترفض طلب الجهاز'); }).catch(fail);
+    else if(act==='revoke'){
+      if(!confirm('تلغي موافقة الجهاز ده؟ المزامنة هتقف عليه ومش هيقدر يشوف جديد ولا يبعت حاجة.')) return;
+      var next=ownerUids.filter(function(u){ return u!==uid; });
+      ref.set({status:'revoked',revokedAt:Date.now(),revokedBy:authUid},{merge:true})
+        .then(function(){ return syncRoom.collection('settings').doc('owner').set({uids:next},{merge:true}); })
+        .then(function(){ done('اتلغت موافقة الجهاز والمزامنة وقفت عليه'); }).catch(fail);
+    }
+    else if(act==='approver'||act==='unapprover'){
+      var list=ownerUids.slice();
+      if(act==='approver'&&list.indexOf(uid)<0) list.push(uid);
+      if(act==='unapprover') list=list.filter(function(u){ return u!==uid; });
+      syncRoom.collection('settings').doc('owner').set({uids:list},{merge:true})
+        .then(function(){ done(act==='approver'?'✅ الجهاز ده بقى يقدر يوافق على أجهزة جديدة':'اتشالت صلاحية الموافقة من الجهاز ده'); }).catch(fail);
+    }
+  });
+  if($('syncDeviceName')) $('syncDeviceName').addEventListener('change',function(){
+    var name=this.value.trim(); if(!name) return;
+    try{ localStorage.setItem(LSK+'deviceName',name); }catch(e){}
+    if(syncRoom&&authUid) syncRoom.collection('devices').doc(authUid)
+      .set({name:name,lastSeen:Date.now()},{merge:true}).catch(function(){});
+  });
+function startSync(cfg,code,mode){
+    if(syncRoom&&syncActiveCode===code&&(useDb||deviceStatus==='pending')){
+      syncStatus(useDb?'✅ المزامنة شغالة لحظيًا على الجهاز ده':'⏳ الجهاز ده مستني موافقة المسؤول من جهازه',useDb);
+      return Promise.resolve();
+    }
     if(syncRoom&&syncActiveCode&&syncActiveCode!==code){
       syncStatus('غيّرت كود المزامنة، اقفل البرنامج وافتحه تاني عشان ينضم للكود الجديد',false);
       return Promise.resolve();
     }
+    syncMode=mode||'auto';
     syncStatus('جاري الاتصال بالمزامنة…');
     return loadFb('firebase-app-compat.js')
+      .then(function(){ return loadFb('firebase-auth-compat.js').catch(function(){ return null; }); })
       .then(function(){ return loadFb('firebase-firestore-compat.js'); })
       .then(function(){
         if(firebase.apps.length&&firebase.app().options.projectId!==cfg.projectId)
@@ -6210,46 +6542,81 @@ input[type=range]{touch-action:pan-x}
         return fs.enablePersistence({synchronizeTabs:true}).catch(function(){}).then(function(){ return fs; });
       })
       .then(function(fs){
+        if(!firebase.auth){ authUnavailable=true; authUid='dev_'+syncDeviceId(); return fs; }
+        return new Promise(function(res){
+          var un=firebase.auth().onAuthStateChanged(function(u){ un(); res(u); });
+        }).then(function(u){
+          if(u) return u;
+          return firebase.auth().signInAnonymously().then(function(r){ return r.user; });
+        }).then(function(u){
+          authUid=u?u.uid:'';
+          return fs;
+        }).catch(function(e){
+          var c=e&&e.code?String(e.code):'';
+          if(c.indexOf('operation-not-allowed')>=0||c.indexOf('admin-restricted-operation')>=0||c.indexOf('unauthorized-domain')>=0){
+            authUnavailable=true;
+            authUid='dev_'+syncDeviceId();
+            return fs;
+          }
+          throw e;
+        });
+      })
+      .then(function(fs){
         var room=fs.collection('khazinaRooms').doc(code);
         syncRoom=room; syncActiveCode=code;
         db={
           collection:function(c){ return room.collection(c); },
           doc:function(p){ var i=p.indexOf('/'); return room.collection(p.slice(0,i)).doc(p.slice(i+1)); }
         };
-        return room.collection('settings').doc('meta').get().then(function(meta){
-          if(meta&&meta.exists){
-            useDb=true; subscribe(); applyRtNet(); startPresence(room);
-            syncStatus('✅ المزامنة شغالة لحظيًا، الجهاز ده منضم لبيانات السحابة من غير ما يمسها');
-            return;
-          }
-          /* نسخة قديمة من غير meta: لو فيه بيانات في السحابة انضم لها وما ترفعش فوقها */
-          return room.collection('moves').limit(1).get().then(function(ms){
-            if(ms&&!ms.empty){
-              return room.collection('settings').doc('meta').set({createdAt:Date.now(),migrated:true,version:2}).then(function(){
-                useDb=true; subscribe(); applyRtNet(); startPresence(room);
-                syncStatus('✅ المزامنة شغالة لحظيًا على البيانات الموجودة في السحابة');
-              });
+        if(!authUid) authUid='dev_'+syncDeviceId();
+        var ownerRef=room.collection('settings').doc('owner');
+        var devRef=room.collection('devices').doc(authUid);
+        return Promise.all([ownerRef.get(),devRef.get()]).then(function(rs){
+          var owner=rs[0], dev=rs[1];
+          ownerLoaded=true;
+          ownerUids=(owner&&owner.exists&&Array.isArray(owner.data().uids))?owner.data().uids:[];
+          deviceLoaded=true;
+          deviceStatus=(dev&&dev.exists)?(dev.data().status||'pending'):'pending';
+          var ensure=(dev&&dev.exists)
+            ?devRef.set({name:syncDeviceName(),deviceId:syncDeviceId(),lastSeen:Date.now()},{merge:true})
+            :devRef.set({uid:authUid,name:syncDeviceName(),deviceId:syncDeviceId(),status:'pending',
+                requestedAt:Date.now(),lastSeen:Date.now()});
+          return ensure.catch(function(){}).then(function(){
+            if(!deviceListenersAttached){
+              deviceListenersAttached=true;
+              ownerRef.onSnapshot(function(sn){
+                ownerLoaded=true;
+                ownerUids=(sn&&sn.exists&&Array.isArray(sn.data().uids))?sn.data().uids:[];
+                if(isAdmin) maybeClaimOwner();
+                evaluateDeviceAccess();
+              },function(){});
+              devRef.onSnapshot(function(sn){
+                var prev=deviceStatus;
+                deviceLoaded=true;
+                deviceStatus=(sn&&sn.exists)?(sn.data().status||'pending'):'pending';
+                if(prev==='approved'&&(deviceStatus==='revoked'||deviceStatus==='rejected')){
+                  useDb=false; clearApprovalCache();
+                  if(currentUser) lockProgram();
+                }
+                evaluateDeviceAccess();
+              },function(){});
             }
-            if(mode==='join'){
-              useDb=true; subscribe(); applyRtNet(); startPresence(room);
-              syncStatus('متصل، بس لسه مفيش بيانات في السحابة. فعّل المزامنة الأول من الجهاز اللي عليه البيانات الصح',false);
-              return;
-            }
-            syncStatus('بيرفع بيانات الجهاز ده للسحابة أول مرة…');
-            return uploadAllToRoom(room).then(function(){
-              useDb=true; subscribe(); applyRtNet(); startPresence(room);
-              syncStatus('✅ اترفعت البيانات والمزامنة شغالة لحظيًا. انسخ رابط ربط باقي الأجهزة وافتحه على كل جهاز');
-            });
+            if(isAdmin) maybeClaimOwner();
+            evaluateDeviceAccess();
           });
         });
       })
       .catch(function(e){
         if(e&&e.code==='project-changed')
           syncStatus('غيّرت مشروع Firebase، اقفل البرنامج وافتحه تاني عشان يتصل بالمشروع الجديد',false);
-        else if(db&&(!navigator.onLine||(e&&e.code==='unavailable'))){
-          /* فتح أوفلاين: اشتغل من المحفوظ وحط الحركات في طابور المزامنة */
+        else if(db&&deviceStatus!=='pending'&&deviceStatus!=='rejected'&&deviceStatus!=='revoked'&&
+                (!navigator.onLine||(e&&e.code==='unavailable'))){
           useDb=true; subscribe(); applyRtNet();
           syncStatus('📴 مفيش نت، شغال على الجهاز والحركات محفوظة وهتتبعت لوحدها لما النت يرجع',false);
+        }
+        else if(deviceStatus==='pending'||deviceStatus==='rejected'||deviceStatus==='revoked'){
+          ownerLoaded=true; deviceLoaded=true; renderDeviceGate();
+          syncStatus('⏳ الجهاز ده مستني موافقة المسؤول من جهازه',false);
         }
         else syncFail(e);
       });
@@ -6307,15 +6674,23 @@ input[type=range]{touch-action:pan-x}
   }
   window.addEventListener('online',function(){ if(syncRoom&&useDb) syncTouch(null); else initSync(); });
   window.addEventListener('offline',function(){ syncStatus('📴 مفيش نت، شغال على الجهاز وهيتزامن لوحده لما النت يرجع',false); });
-  if($('btnSyncGen')) $('btnSyncGen').addEventListener('click',function(){ if(!perm('syncGenCode')) return syncStatus('ما عندكش صلاحية توليد كود المزامنة',false);
+  var syncUnlocked=false, syncLockTimer=null;
+  function lockSyncBox(){ syncUnlocked=false; if(syncLockTimer){ clearTimeout(syncLockTimer); syncLockTimer=null; } if($('syncSecretBox')) $('syncSecretBox').style.display='none'; if($('btnSyncUnlock')) $('btnSyncUnlock').style.display=''; if($('btnSyncLockNow')) $('btnSyncLockNow').style.display='none'; if($('syncCode')) $('syncCode').type='password'; if($('btnSyncEye')) $('btnSyncEye').textContent='👁 إظهار'; if($('fbCfgRow')) $('fbCfgRow').style.display='none'; if($('syncQrBox')) $('syncQrBox').style.display='none'; if($('syncQr')) $('syncQr').innerHTML=''; }
+  function armSyncAutoLock(){ if(syncLockTimer) clearTimeout(syncLockTimer); syncLockTimer=setTimeout(function(){ lockSyncBox(); syncStatus('🔒 اتقفلت بيانات المزامنة لوحدها'); },120000); }
+  if($('btnSyncUnlock')) $('btnSyncUnlock').addEventListener('click',async function(){ if(!isAdmin) return syncStatus('قفل المزامنة للمسؤول بس، ادخل كمسؤول الأول',false); if(!await confirmSecret('اكتب رقم المسؤول عشان تفتح بيانات المزامنة المخفية.')) return syncStatus('ما اتفتحش القفل',false); syncUnlocked=true; $('syncSecretBox').style.display=''; $('btnSyncUnlock').style.display='none'; $('btnSyncLockNow').style.display=''; armSyncAutoLock(); syncStatus('🔓 اتفتح قفل المزامنة، هيتقفل لوحده بعد دقيقتين أو لما تقفل الإعدادات'); });
+  if($('btnSyncLockNow')) $('btnSyncLockNow').addEventListener('click',function(){ lockSyncBox(); syncStatus('🔒 اتقفلت بيانات المزامنة'); });
+  if($('btnSyncEye')) $('btnSyncEye').addEventListener('click',function(){ if(!syncUnlocked) return; var inp=$('syncCode'); inp.type=inp.type==='password'?'text':'password'; this.textContent=inp.type==='password'?'👁 إظهار':'🙈 إخفاء'; armSyncAutoLock(); });
+  if($('btnFbCfgToggle')) $('btnFbCfgToggle').addEventListener('click',function(){ if(!syncUnlocked) return; var r=$('fbCfgRow'); r.style.display=r.style.display==='none'?'':'none'; armSyncAutoLock(); });
+  if($('syncSecretBox')) $('syncSecretBox').addEventListener('click',function(){ if(syncUnlocked) armSyncAutoLock(); });
+  if($('btnSyncGen')) $('btnSyncGen').addEventListener('click',function(){ if(!syncUnlocked) return syncStatus('افتح قفل المزامنة برقم المسؤول الأول',false); if(!perm('syncGenCode')) return syncStatus('ما عندكش صلاحية توليد كود المزامنة',false);
     var chars='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789', code='khazina-';
-    var arr=new Uint32Array(20);
+    var arr=new Uint32Array(32);
     if(window.crypto&&crypto.getRandomValues) crypto.getRandomValues(arr);
-    for(var i=0;i<20;i++) code+=chars[(arr[i]||Math.floor(Math.random()*1e9))%chars.length];
+    for(var i=0;i<32;i++) code+=chars[(arr[i]||Math.floor(Math.random()*1e9))%chars.length];
     $('syncCode').value=code;
     syncStatus('اتعمل كود مزامنة قوي. فعّل المزامنة وبعدين انسخ رابط الربط لباقي الأجهزة');
   });
-  if($('btnSyncOn')) $('btnSyncOn').addEventListener('click',function(){
+  if($('btnSyncOn')) $('btnSyncOn').addEventListener('click',function(){ if(!syncUnlocked) return syncStatus('افتح قفل المزامنة برقم المسؤول الأول',false);
     if(!perm('syncActivate')) return syncStatus('ما عندكش صلاحية تفعيل المزامنة',false);
     var setup=currentSyncSetup(), code=setup.code, cfg=setup.cfg;
     if(code.length<12) return syncStatus('كود المزامنة لازم 12 حرف على الأقل، دوس "توليد كود قوي" وخليه هو نفسه على كل الأجهزة',false);
@@ -6328,7 +6703,7 @@ input[type=range]{touch-action:pan-x}
     }catch(e){}
     startSync(cfg,code,'activate');
   });
-  if($('btnSyncLink')) $('btnSyncLink').addEventListener('click',function(){
+  if($('btnSyncLink')) $('btnSyncLink').addEventListener('click',function(){ if(!syncUnlocked) return syncStatus('افتح قفل المزامنة برقم المسؤول الأول',false);
     if(!isAdmin) return syncStatus('رابط الربط للمسؤول بس',false);
     var setup=currentSyncSetup();
     if(!setup.cfg||setup.code.length<12)
@@ -6337,13 +6712,13 @@ input[type=range]{touch-action:pan-x}
       return syncStatus('البرنامج مفتوح من ملف. ارفع نفس الملف على رابط https واحد زي GitHub Pages وافتحه منه على كل الأجهزة، وبعدين انسخ رابط الربط من هناك',false);
     var link=location.href.split('#')[0]+'#sync='+b64uEncode({cfg:setup.cfg,code:setup.code});
     if(navigator.share){
-      navigator.share({title:'ربط الخزينة',text:'افتح الرابط ده على الجهاز التاني عشان ينضم لمزامنة الخزينة',url:link})
-        .catch(function(){ copyText(link,function(){ syncStatus('اتنسخ رابط الربط ✅ افتحه على كل جهاز تاني، هيتفعّل لوحده من غير ما يمس البيانات'); }); });
+      navigator.share({title:'ربط الخزينة',text:'افتح الرابط ده على الجهاز التاني عشان يبعت طلب موافقة لمزامنة الخزينة',url:link})
+        .catch(function(){ copyText(link,function(){ syncStatus('اتنسخ رابط الربط ✅ افتحه على الجهاز التاني، هيبعت طلب موافقة يظهر عندك هنا، ومش هيدخل غير لما توافق من جهازك'); }); });
     }else{
-      copyText(link,function(){ syncStatus('اتنسخ رابط الربط ✅ افتحه على كل جهاز تاني، هيتفعّل لوحده من غير ما يمس البيانات'); });
+      copyText(link,function(){ syncStatus('اتنسخ رابط الربط ✅ افتحه على الجهاز التاني، هيبعت طلب موافقة يظهر عندك هنا، ومش هيدخل غير لما توافق من جهازك'); });
     }
   });
-  if($('btnSyncQR')) $('btnSyncQR').addEventListener('click',function(){
+  if($('btnSyncQR')) $('btnSyncQR').addEventListener('click',function(){ if(!syncUnlocked) return syncStatus('افتح قفل المزامنة برقم المسؤول الأول',false);
     if(!isAdmin) return syncStatus('QR الربط للمسؤول بس',false);
     var setup=currentSyncSetup();
     if(!setup.cfg||setup.code.length<12)
@@ -6372,13 +6747,13 @@ input[type=range]{touch-action:pan-x}
   if($('btnSyncQrHide')) $('btnSyncQrHide').addEventListener('click',function(){
     $('syncQrBox').style.display='none'; $('syncQr').innerHTML='';
   });
-  if($('btnSyncRules')) $('btnSyncRules').addEventListener('click',function(){
-    var rules="rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    match /main_store/{document=**} {\n      allow read, write: if true;\n    }\n    match /khazinaRooms/{room}/{document=**} {\n      allow read, write: if room.size() >= 12;\n    }\n  }\n}";
+  if($('btnSyncRules')) $('btnSyncRules').addEventListener('click',function(){ if(!syncUnlocked) return syncStatus('افتح قفل المزامنة برقم المسؤول الأول',false);
+    var rules="rules_version = '2';\nservice cloud.firestore {\n  match /databases/{database}/documents {\n    match /main_store/{document=**} {\n      allow read, write: if true;\n    }\n    match /khazinaRooms/{room} {\n      function signedIn() { return request.auth != null; }\n      function ownerPath() {\n        return /databases/$(database)/documents/khazinaRooms/$(room)/settings/owner;\n      }\n      function devicePath() {\n        return /databases/$(database)/documents/khazinaRooms/$(room)/devices/$(request.auth.uid);\n      }\n      function isOwner() {\n        return signedIn() && exists(ownerPath()) &&\n          request.auth.uid in get(ownerPath()).data.uids;\n      }\n      function isApproved() {\n        return signedIn() && exists(devicePath()) &&\n          get(devicePath()).data.status == 'approved';\n      }\n      function canUse() { return isOwner() || isApproved(); }\n      match /devices/{uid} {\n        allow get: if signedIn() && (request.auth.uid == uid || isOwner());\n        allow list: if isOwner();\n        allow create: if isOwner() || (signedIn() && request.auth.uid == uid &&\n          request.resource.data.uid == uid &&\n          request.resource.data.status == 'pending');\n        allow update: if isOwner() ||\n          (signedIn() && request.auth.uid == uid &&\n            request.resource.data.uid == uid &&\n            (request.resource.data.status == resource.data.status ||\n              (resource.data.status in ['rejected', 'revoked'] &&\n                request.resource.data.status == 'pending')));\n        allow delete: if isOwner();\n      }\n      match /settings/owner {\n        allow get: if signedIn();\n        allow create: if signedIn() &&\n          request.resource.data.uids is list &&\n          request.resource.data.uids.size() == 1 &&\n          request.resource.data.uids[0] == request.auth.uid;\n        allow update: if isOwner();\n        allow delete: if false;\n      }\n      match /{document=**} {\n        allow read, write: if canUse();\n      }\n    }\n  }\n}";
     copyText(rules,function(){
-      syncStatus('اتنسخت قواعد Firestore ✅ حطها في Firebase Console ثم Firestore Database ثم Rules ثم Publish. كود المزامنة هو كلمة السر، ما تبعتهوش لحد غريب');
+      syncStatus('اتنسخت قواعد الموافقة ✅ قبل ما تنشرها: فعّل Anonymous من Authentication ثم Sign-in method، وافتح النسخة دي على جهازك وادخل كمسؤول عشان يتسجل جهاز أساسي، ووافق على أجهزتك الحالية، وبعدين حط القواعد في Firestore Database ثم Rules ثم Publish');
     });
   });
-  if($('btnSyncOff')) $('btnSyncOff').addEventListener('click',function(){
+  if($('btnSyncOff')) $('btnSyncOff').addEventListener('click',function(){ if(!syncUnlocked) return syncStatus('افتح قفل المزامنة برقم المسؤول الأول',false);
     try{ localStorage.removeItem(LSK+'fbCfg'); localStorage.removeItem(LSK+'syncCode'); }catch(e){}
     syncStatus('اتوقفت المزامنة على الجهاز ده بس، اقفل وافتح البرنامج. باقي الأجهزة شغالة زي ما هي');
   });
