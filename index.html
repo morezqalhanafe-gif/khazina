@@ -416,7 +416,7 @@ tr.gs-flash td{background:#fff3c4!important;color:#111!important}
 .bk-time-row label{display:flex;gap:4px;align-items:center;white-space:nowrap}
 .bk-time-row input[type=time]{width:108px;height:32px;font-size:13px;padding:2px 6px;border:1px solid #b9c6de;border-radius:8px;background:#fff;color:#12233f}
 #autoBkBanner{position:fixed;left:10px;right:10px;bottom:14px;z-index:999;background:#12233f;color:#fff;border-radius:14px;padding:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;font-weight:700}
-#closeBkModal,#pinConfirmModal{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.55);align-items:center;justify-content:center;padding:18px} #pinConfirmModal{z-index:1700}
+#closeBkModal,#pinConfirmModal,#delMoveModal{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.55);align-items:center;justify-content:center;padding:18px} #pinConfirmModal{z-index:1700} #delMoveModal{z-index:1650}
 .closebk-card{background:var(--sheet);color:var(--ink);border-radius:16px;padding:16px;width:100%;max-width:380px}
 #btnAI{position:fixed;left:12px;bottom:12px;z-index:1100;width:52px;height:52px;border-radius:50%;border:none;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;font-size:24px;box-shadow:0 4px 16px rgba(0,0,0,.35);cursor:pointer}
 #aiPanel{position:fixed;left:10px;right:10px;bottom:74px;z-index:1100;max-width:430px;margin:auto;background:#0f1e38;color:#fff;border-radius:16px;padding:12px;display:none;flex-direction:column;gap:8px;box-shadow:0 8px 30px rgba(0,0,0,.45);font-size:13px}
@@ -1286,7 +1286,7 @@ input[type=range]{touch-action:pan-x}
   </div>
 
   <div id="secSync">
-    <div class="sub-h">المزامنة اللحظية بين كل الأجهزة <span style="font-size:11px;opacity:.75">(نسخة مزامنة 93)</span></div>
+    <div class="sub-h">المزامنة اللحظية بين كل الأجهزة <span style="font-size:11px;opacity:.75">(نسخة مزامنة 95)</span></div>
     <div class="muted" style="margin-bottom:6px">🔒 بيانات الربط مخفية ومقفولة برقم المسؤول، عشان محدش يلعب فيها ولا تظهر في صورة. المزامنة نفسها شغالة لوحدها من غير ما تفتح القفل. افتحه بس لما تربط جهاز جديد أو تغيّر حاجة.</div>
     <div class="row">
       <button type="button" class="ghost" id="btnSyncUnlock">🔒 فتح قفل المزامنة (للمسؤول)</button>
@@ -1367,6 +1367,15 @@ input[type=range]{touch-action:pan-x}
   <span id="autoBkTxt">⏰ اتعملت النسخة الأوتوماتيك</span>
   <button type="button" id="btnAutoCloud">💾 حفظ / إرسال النسخة</button>
   <button type="button" class="ghost" id="btnAutoHide">إخفاء</button>
+</div>
+<div id="delMoveModal" style="display:none" role="dialog" aria-modal="true" aria-labelledby="delMoveTitle">
+  <div class="closebk-card" style="max-width:400px">
+    <div id="delMoveTitle" style="font-size:18px;font-weight:900;margin-bottom:8px">⚠️ تأكيد حذف الحركة</div>
+    <div id="delMoveTxt" style="background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px;line-height:1.9;font-weight:800;white-space:pre-line"></div>
+    <div class="muted" id="delMoveHint" style="margin:10px 2px 12px">لو دوست حذف بالغلط، دوس إلغاء ومش هيتحذف حاجة.</div>
+    <button type="button" id="btnDelMoveNo" style="width:100%;min-height:52px;font-size:17px;background:#168a4a;color:#fff">↩️ إلغاء، ما تحذفش</button>
+    <button type="button" id="btnDelMoveYes" class="danger" disabled style="width:100%;min-height:50px;margin-top:10px;font-size:16px;background:#c62828;color:#fff">استنى لحظة…</button>
+  </div>
 </div>
 <div id="pinConfirmModal" style="display:none">
   <div class="closebk-card">
@@ -1977,6 +1986,7 @@ input[type=range]{touch-action:pan-x}
     if($('autoLockWarn')) $('autoLockWarn').style.display='none';
     if($('deviceReqBanner')) $('deviceReqBanner').style.display='none';
     if($('pinConfirmModal')&&$('pinConfirmModal').style.display==='flex'&&typeof closePinConfirm==='function') closePinConfirm(false);
+    if(typeof closeDelMove==='function') closeDelMove();
     if(typeof lockSyncBox==='function') lockSyncBox();
     if(typeof stopWake==='function') stopWake(true);
     currentUser=null; isAdmin=false; if(typeof presenceBeat==='function') presenceBeat(); lockPin=''; updateDots(); $('lockMsg').textContent='';
@@ -2346,7 +2356,7 @@ input[type=range]{touch-action:pan-x}
       var pAct='';
       if(settleMoves.length===1){ var sm=settleMoves[0];
         if(canEdit(sm)) pAct+='<button type="button" class="ghost small" data-act="edit" data-id="'+esc(sm.id)+'">تعديل</button> ';
-        if(canDelete(sm)) pAct+='<button type="button" class="small danger" data-act="del" data-id="'+esc(sm.id)+'">'+(pendingDel===sm.id?'تأكيد الحذف':'حذف')+'</button> '; }
+        if(canDelete(sm)) pAct+='<button type="button" class="small danger" data-act="del" data-id="'+esc(sm.id)+'">'+'حذف'+'</button> '; }
       var pCells=cols.map(function(k){
         if(k==='act') return '<td data-label="إجراء"><span class="row" style="gap:6px">'+pAct+'</span></td>';
         if(k==='seq') return '<td data-label="م"><span class="seqcell">'+(perm('selectMoves')?'<input type="checkbox" disabled>':'')+'1</span></td>';
@@ -2366,7 +2376,7 @@ input[type=range]{touch-action:pan-x}
       var b=bal[m.id]||{after:0};
       var act=perm('previewItems')?'<button type="button" class="ghost small prev-btn" data-act="prev" data-id="'+esc(m.id)+'">معاينة</button> ':'';
       if(canEdit(m)) act+='<button type="button" class="ghost small" data-act="edit" data-id="'+esc(m.id)+'">تعديل</button> ';
-      if(canDelete(m)) act+='<button type="button" class="small danger" data-act="del" data-id="'+esc(m.id)+'">'+(pendingDel===m.id?'تأكيد الحذف':'حذف')+'</button> ';
+      if(canDelete(m)) act+='<button type="button" class="small danger" data-act="del" data-id="'+esc(m.id)+'">'+'حذف'+'</button> ';
       if(!canEdit(m)&&!canDelete(m)) act+='<span class="muted">'+(m.transferId?'تحويل':'مقفولة')+'</span>';
       var cells=cols.map(function(k){
         if(k==='act') return '<td data-label="إجراء"><span class="row" style="gap:6px">'+act+'</span></td>';
@@ -3819,18 +3829,75 @@ input[type=range]{touch-action:pan-x}
     }).catch(function(){ setMsg('mMsg','ماتسجلتش، جرب تاني',false); })
       .then(function(){ btn.disabled=false; $('mSaveNew').disabled=false; });
   }
+  var delMovePendingId=null, delMoveArmTimer=null, delMoveStage=0;
+  function closeDelMove(){
+    if(delMoveArmTimer){ clearTimeout(delMoveArmTimer); delMoveArmTimer=null; }
+    delMovePendingId=null;
+    delMoveStage=0;
+    if($('delMoveModal')) $('delMoveModal').style.display='none';
+    if($('btnDelMoveYes')){ $('btnDelMoveYes').disabled=true; $('btnDelMoveYes').textContent='استنى لحظة…'; }
+  }
+  function armDelMoveButton(id,stage,label){
+    if(delMoveArmTimer) clearTimeout(delMoveArmTimer);
+    $('btnDelMoveYes').disabled=true;
+    $('btnDelMoveYes').textContent='استنى لحظة…';
+    delMoveArmTimer=setTimeout(function(){
+      delMoveArmTimer=null;
+      if(delMovePendingId===id&&delMoveStage===stage){
+        $('btnDelMoveYes').disabled=false;
+        $('btnDelMoveYes').textContent=label;
+      }
+    },800);
+    setTimeout(function(){ try{ $('btnDelMoveNo').focus({preventScroll:true}); }catch(e){} },30);
+  }
   function delMove(id){
     var m=S.moves.find(function(x){return x.id===id;}); if(!m) return;
     if(!canDelete(m)) return say('ما عندكش صلاحية حذف الحركة دي',false);
-    if(pendingDel!==id){
-      pendingDel=id; renderDay();
-      setTimeout(function(){ if(pendingDel===id){ pendingDel=null; renderDay(); } },4000);
-      return say('اضغط حذف تاني عشان تأكد',false);
-    }
-    pendingDel=null;
-    var ids=m.transferId?S.moves.filter(function(x){return x.transferId===m.transferId;}).map(function(x){return x.id;}):[id];
-    removeDocs('moves',ids).then(function(){ say('اتحذفت',true); });
+    if(delMovePendingId) return;
+    var kind=m.settlement?'رصيد سابق':(m.type==='in'?'وارد':'منصرف');
+    var lines=[kind+': '+fmt(m.amount)+' جنيه'];
+    if(accOf(m)) lines.push('الحساب: '+accOf(m));
+    if(m.item) lines.push('البند: '+m.item);
+    lines.push('الخزنة: '+boxName(m.boxId));
+    lines.push('التاريخ: '+fmtDateAr(m.ts)+' · '+timeStr(m.ts));
+    if(m.note) lines.push('الملحوظة: '+m.note);
+    if(m.transferId) lines.push('⚠️ دي حركة تحويل، حذفها هيحذف الطرفين.');
+    delMovePendingId=id;
+    delMoveStage=1;
+    $('delMoveTitle').textContent='⚠️ تأكيد حذف الحركة';
+    $('delMoveTitle').style.color='';
+    $('delMoveTxt').textContent=lines.join('\n');
+    $('delMoveTxt').style.background='var(--soft)';
+    $('delMoveTxt').style.borderColor='var(--line)';
+    $('delMoveHint').textContent='لو دوست حذف بالغلط، دوس إلغاء ومش هيتحذف حاجة.';
+    $('btnDelMoveNo').textContent='↩️ إلغاء، ما تحذفش';
+    $('delMoveModal').style.display='flex';
+    armDelMoveButton(id,1,'🗑 حذف نهائي');
   }
+  $('btnDelMoveNo').addEventListener('click',closeDelMove);
+  $('delMoveModal').addEventListener('click',function(e){ if(e.target===$('delMoveModal')) closeDelMove(); });
+  $('btnDelMoveYes').addEventListener('click',function(){
+    var id=delMovePendingId;
+    if(!id||$('btnDelMoveYes').disabled) return;
+    var m=S.moves.find(function(x){return x.id===id;});
+    if(!m){ closeDelMove(); return; }
+    if(!canDelete(m)){ closeDelMove(); return say('ما عندكش صلاحية حذف الحركة دي',false); }
+    if(delMoveStage===1){
+      delMoveStage=2;
+      $('delMoveTitle').textContent='🚨 تأكيد أخير: الحذف خطير';
+      $('delMoveTitle').style.color='#c62828';
+      $('delMoveTxt').style.background='rgba(198,40,40,.08)';
+      $('delMoveTxt').style.borderColor='#c62828';
+      $('delMoveHint').textContent='دي آخر خطوة. لو دوست «أيوه، احذفها نهائيًا» الحركة هتتمسح ومش هترجع.';
+      $('btnDelMoveNo').textContent='↩️ لأ، ما تحذفش';
+      armDelMoveButton(id,2,'🚨 أيوه، احذفها نهائيًا');
+      return;
+    }
+    if(delMoveStage!==2) return;
+    var ids=m.transferId?S.moves.filter(function(x){return x.transferId===m.transferId;}).map(function(x){return x.id;}):[id];
+    closeDelMove();
+    removeDocs('moves',ids).then(function(){ say('اتحذفت',true); });
+  });
 
 
   document.addEventListener('change',function(e){
@@ -4428,8 +4495,8 @@ input[type=range]{touch-action:pan-x}
       if(!perm('voiceDelete')) return say('ما عندكش صلاحية الحذف بالصوت',false),true;
       var l2=S.moves.filter(canDelete).sort(function(a,b){return b.ts-a.ts;})[0];
       if(!l2) return say('ما فيش حركة تقدر تحذفها',false),true;
-      if(confirm('تحذف آخر حركة؟ '+(l2.type==='in'?'وارد':'منصرف')+' '+fmt(l2.amount))) delMove(l2.id);
-      return say('تمام',true),true;
+      delMove(l2.id);
+      return say('راجع آخر حركة، الحذف هيطلب تأكيدين',false),true;
     }
     if(/حاسبه/.test(s)){ if(!perm('voiceNav')) return say('ما عندكش صلاحية التنقل بالصوت',false),true; openCalc(false); return say('فتحت الآلة الحاسبة',true),true; }
     if(/^(افتح )?(الاعدادات|اعدادات)$/.test(s)){ if(!perm('voiceNav')) return say('ما عندكش صلاحية التنقل بالصوت',false),true; if(perm('openSettings')) $('btnSettings').click(); else say('ما عندكش صلاحية فتح الإعدادات',false); return true; }
