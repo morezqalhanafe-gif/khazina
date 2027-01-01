@@ -779,7 +779,7 @@ input[type=range]{touch-action:pan-x}
     <h1>الخزينة</h1>
     <div class="row" id="topRow" style="align-items:center">
       <div class="sub"><span id="today"></span> · <span id="sync"></span></div>
-      <span class="userchip" id="userChip"></span>
+      <span class="userchip" id="userChip"></span> <span class="userchip" id="onlineChip" style="display:none;background:#14532d;color:#fff"></span>
       <button type="button" class="ghost" id="btnGlobalSearch">🔎 بحث</button>
       <button type="button" class="ghost" id="btnCalc">🧮 حاسبة</button>
       <button type="button" class="ghost" id="btnSettings">⚙ الإعدادات</button>
@@ -1032,7 +1032,7 @@ input[type=range]{touch-action:pan-x}
       <label style="display:flex;align-items:center;gap:5px;white-space:nowrap;cursor:pointer"><input type="checkbox" id="rtWifi" style="width:20px;height:20px;min-height:20px;flex:0 0 auto;margin:0;accent-color:#22a85c"> 📶 واي فاي</label>
       <label style="display:flex;align-items:center;gap:5px;white-space:nowrap;cursor:pointer"><input type="checkbox" id="rtData" style="width:20px;height:20px;min-height:20px;flex:0 0 auto;margin:0;accent-color:#22a85c"> 📱 داتا</label>
     </div>
-    <div class="muted" id="rtNetNow" style="margin-top:4px"></div>
+    <div class="muted" id="rtNetNow" style="margin-top:4px"></div><div id="manualNetBox" style="display:none;margin-top:6px;gap:6px;flex-wrap:wrap"><button type="button" class="ghost small" id="btnNetWifi">أنا دلوقتي على واي فاي 📶</button><button type="button" class="ghost small" id="btnNetData">أنا دلوقتي على داتا 📱</button></div>
   </div>
 
   
@@ -1272,7 +1272,7 @@ input[type=range]{touch-action:pan-x}
   </div>
 
   <div id="secSync">
-    <div class="sub-h">المزامنة اللحظية بين كل الأجهزة <span style="font-size:11px;opacity:.75">(نسخة مزامنة 76)</span></div>
+    <div class="sub-h">المزامنة اللحظية بين كل الأجهزة <span style="font-size:11px;opacity:.75">(نسخة مزامنة 78)</span></div>
     <div class="muted" style="margin-bottom:6px">🔒 بيانات الربط مخفية ومقفولة برقم المسؤول، عشان محدش يلعب فيها ولا تظهر في صورة. المزامنة نفسها شغالة لوحدها من غير ما تفتح القفل. افتحه بس لما تربط جهاز جديد أو تغيّر حاجة.</div>
     <div class="row">
       <button type="button" class="ghost" id="btnSyncUnlock">🔒 فتح قفل المزامنة (للمسؤول)</button>
@@ -1914,7 +1914,7 @@ input[type=range]{touch-action:pan-x}
     setMsg('autoLockMsg',autoLockMins?('✅ البرنامج هيقفل لوحده بعد '+(autoLockMins===1?'دقيقة':autoLockMins===2?'دقيقتين':'٥ دقايق')+' من عدم الاستخدام، على كل الأجهزة'):'اتوقف القفل التلقائي على كل الأجهزة',true);
   });
   function loginAs(user,admin){
-    currentUser=user; isAdmin=!!admin; lastActivityAt=Date.now(); renderAutoLock(); if(typeof renderDeviceBox==='function') renderDeviceBox(); if(typeof renderDeviceReqBanner==='function') renderDeviceReqBanner(); if(admin&&typeof maybeClaimOwner==='function') maybeClaimOwner(); if(typeof renderDeviceGate==='function') renderDeviceGate(); lockPin=''; updateDots(); $('lockMsg').textContent='';
+    currentUser=user; isAdmin=!!admin; if(typeof presenceBeat==='function') presenceBeat(); lastActivityAt=Date.now(); renderAutoLock(); if(typeof renderDeviceBox==='function') renderDeviceBox(); if(typeof renderDeviceReqBanner==='function') renderDeviceReqBanner(); if(admin&&typeof maybeClaimOwner==='function') maybeClaimOwner(); if(typeof renderDeviceGate==='function') renderDeviceGate(); lockPin=''; updateDots(); $('lockMsg').textContent='';
     $('lock').classList.add('hidden');
     if(!perm('viewOldDays')){ $('dayPick').value=todayKey(); $('dayTo').value=todayKey(); }
     render(); doSettlement();
@@ -1950,7 +1950,7 @@ input[type=range]{touch-action:pan-x}
     if($('pinConfirmModal')&&$('pinConfirmModal').style.display==='flex'&&typeof closePinConfirm==='function') closePinConfirm(false);
     if(typeof lockSyncBox==='function') lockSyncBox();
     if(typeof stopWake==='function') stopWake(true);
-    currentUser=null; isAdmin=false; lockPin=''; updateDots(); $('lockMsg').textContent='';
+    currentUser=null; isAdmin=false; if(typeof presenceBeat==='function') presenceBeat(); lockPin=''; updateDots(); $('lockMsg').textContent='';
     closeModal(); $('setModal').classList.remove('open');
     ['ringModal','chatModal','ringInModal'].forEach(function(id){ if($(id)) $(id).style.display='none'; });
     if(typeof stopRingSound==='function') stopRingSound();
@@ -6007,13 +6007,48 @@ input[type=range]{touch-action:pan-x}
     if(t==='cellular') return 'data';
     return 'unknown';
   }
+  var manualNet=null,wifiIps=[],currentIp='',ipChecking=false,ipCheckedAt=0;
+  var autoNetType='',autoNetIp='',netClassCache={},netClassifying=false,netClassTry={};
+  try{ manualNet=JSON.parse(localStorage.getItem(LSK+'manualNet')||'null'); wifiIps=JSON.parse(localStorage.getItem(LSK+'wifiIps')||'[]')||[]; netClassCache=JSON.parse(localStorage.getItem(LSK+'netClass')||'{}')||{}; }catch(e){}
+  function saveNetState(){ try{ localStorage.setItem(LSK+'manualNet',JSON.stringify(manualNet)); localStorage.setItem(LSK+'wifiIps',JSON.stringify(wifiIps.slice(-12))); var ks=Object.keys(netClassCache).slice(-24),o={}; ks.forEach(function(k){o[k]=netClassCache[k];}); netClassCache=o; localStorage.setItem(LSK+'netClass',JSON.stringify(o)); }catch(e){} }
+  function fetchJsonT(url,ms){ var ctl=(typeof AbortController!=='undefined')?new AbortController():null; var tm=ctl?setTimeout(function(){ try{ctl.abort();}catch(e){} },ms||5000):null; return fetch(url,{cache:'no-store',signal:ctl?ctl.signal:undefined}).then(function(r){ return r.json(); }).then(function(j){ if(tm) clearTimeout(tm); return j; },function(e){ if(tm) clearTimeout(tm); throw e; }); }
+  function classifyByAsn(asn,txt){ txt=String(txt||'').toLowerCase(); asn=parseInt(asn,10)||0;
+    if(/(mobile|cellular|gprs|\blte\b|\b4g\b|\b5g\b|\b3g\b)/.test(txt)) return 'data';
+    if([36935,37069,30995].indexOf(asn)>=0) return 'data';
+    if([8452,24835,24863,37728,15706,2119].indexOf(asn)>=0) return 'wifi';
+    if(/(dsl|adsl|vdsl|ftth|fibre|fiber|broadband|link\.net|link egypt|te data|telecom egypt)/.test(txt)) return 'wifi';
+    return ''; }
+  function setAutoNet(ip,type){ if(!ip||!type) return; autoNetIp=ip; autoNetType=type; netClassCache[ip]=type; saveNetState(); if(typeof applyRtNet==='function') applyRtNet(); if(typeof renderAutoBk==='function') renderAutoBk(); }
+  function classifyIp(ip){ if(!ip||typeof fetch!=='function') return Promise.resolve('');
+    if(netClassCache[ip]){ if(autoNetIp!==ip||autoNetType!==netClassCache[ip]) setAutoNet(ip,netClassCache[ip]); return Promise.resolve(netClassCache[ip]); }
+    if(netClassifying) return Promise.resolve('');
+    if(netClassTry[ip]&&Date.now()-netClassTry[ip]<600000) return Promise.resolve('');
+    netClassTry[ip]=Date.now(); netClassifying=true;
+    return fetchJsonT('https://proxycheck.io/v3/'+encodeURIComponent(ip),6000).then(function(j){
+      var rec=j&&(j[ip]||j); var net=rec&&rec.network?rec.network:{}; var t=String(net.type||'').toLowerCase();
+      if(t==='wireless') return 'data';
+      if(t==='residential'||t==='business') return 'wifi';
+      var asn=String(net.asn||'').replace(/[^0-9]/g,'');
+      return classifyByAsn(asn,(net.provider||'')+' '+(net.organisation||'')+' '+(net.hostname||''));
+    }).catch(function(){ return ''; }).then(function(type){
+      if(type) return type;
+      return fetchJsonT('https://ipwho.is/'+encodeURIComponent(ip),6000).then(function(j){
+        var c=j&&j.connection?j.connection:{};
+        return classifyByAsn(c.asn,(c.isp||'')+' '+(c.org||'')+' '+(c.domain||''));
+      }).catch(function(){ return ''; });
+    }).then(function(type){ netClassifying=false; if(type&&ip===currentIp) setAutoNet(ip,type); else if(type){ netClassCache[ip]=type; saveNetState(); }
+      if(typeof applyRtNet==='function') applyRtNet(); if(typeof renderAutoBk==='function') renderAutoBk(); return type; }); }
+  function netTypeEff(){ var n=bkNetType(); if(n!=='unknown') return n; if(currentIp&&autoNetIp===currentIp&&autoNetType) return autoNetType; if(currentIp&&netClassCache[currentIp]) return netClassCache[currentIp]; if(currentIp&&wifiIps.indexOf(currentIp)>=0) return 'wifi'; if(manualNet&&manualNet.type){ if(currentIp&&manualNet.ip&&currentIp!==manualNet.ip) return manualNet.type==='wifi'?'data':'unknown'; return manualNet.type; } if(currentIp&&wifiIps.length) return 'data'; return 'unknown'; }
+  function netSingleRestriction(){ var rt=(typeof rtNet!=='undefined'&&rtNet)?(!!rtNet.wifi!==!!rtNet.data):false; var bk=(typeof autoBk!=='undefined'&&autoBk)?(!!autoBk.wifi!==!!autoBk.data):false; return rt||bk; }
+  function checkPublicIp(force){ if(ipChecking||!navigator.onLine||typeof fetch!=='function') return Promise.resolve(currentIp); if(!force&&!netSingleRestriction()&&!manualNet) return Promise.resolve(currentIp); if(!force&&Date.now()-ipCheckedAt<45000) return Promise.resolve(currentIp); ipChecking=true; ipCheckedAt=Date.now(); var ctl=(typeof AbortController!=='undefined')?new AbortController():null; var tm=ctl?setTimeout(function(){ try{ctl.abort();}catch(e){} },4500):null; return fetch('https://api.ipify.org?format=json',{cache:'no-store',signal:ctl?ctl.signal:undefined}).then(function(r){ return r.json(); }).then(function(j){ var ip=j&&j.ip?String(j.ip):''; if(ip){ var changed=ip!==currentIp; currentIp=ip; classifyIp(ip); if(changed){ if(manualNet&&!manualNet.ip){ manualNet.ip=ip; if(manualNet.type==='wifi'&&wifiIps.indexOf(ip)<0) wifiIps.push(ip); if(manualNet.type==='data') wifiIps=wifiIps.filter(function(x){return x!==ip;}); saveNetState(); } if(typeof applyRtNet==='function') applyRtNet(); if(typeof renderAutoBk==='function') renderAutoBk(); } } return currentIp; }).catch(function(){ return currentIp; }).then(function(v){ ipChecking=false; if(tm) clearTimeout(tm); return v; }); }
+  function setManualNet(type){ manualNet={type:type,ip:currentIp||'',ts:Date.now()}; if(currentIp){ if(type==='wifi'&&wifiIps.indexOf(currentIp)<0) wifiIps.push(currentIp); if(type==='data') wifiIps=wifiIps.filter(function(x){return x!==currentIp;}); } saveNetState(); if(typeof applyRtNet==='function') applyRtNet(); if(typeof renderAutoBk==='function') renderAutoBk(); checkPublicIp(true); }
   function bkNetAllowed(){
     if(autoBk.wifi&&autoBk.data) return true;
     if(!autoBk.wifi&&!autoBk.data) return false;
-    var n=bkNetType();
+    var n=netTypeEff();
     if(n==='wifi') return !!autoBk.wifi;
     if(n==='data') return !!autoBk.data;
-    return true;
+    return false;
   }
   function renderAutoBk(){
     var el=$('autoBkStatus'); if(!el) return;
@@ -6025,8 +6060,8 @@ input[type=range]{touch-action:pan-x}
     $('autoBkWifi').checked=!!autoBk.wifi; $('autoBkData').checked=!!autoBk.data;
     var nn=$('autoBkNetNow');
     if(nn){
-      var nt=bkNetType();
-      nn.textContent='الشبكة دلوقتي: '+(nt==='wifi'?'واي فاي 📶':nt==='data'?'داتا التليفون 📱':nt==='offline'?'مفيش نت':'المتصفح مش عارف يحددها')
+      var nt=netTypeEff();
+      nn.textContent='الشبكة دلوقتي: '+(nt==='wifi'?'واي فاي 📶':nt==='data'?'داتا التليفون 📱':nt==='offline'?'مفيش نت':'بيتعرف عليها لوحده، ثواني')
         +(!(autoBk.wifi||autoBk.data)?' · ما علمتش على حاجة، النسخة مش هتتعمل'
           :(autoBk.wifi&&autoBk.data)?' · النسخة هتتعمل على الاتنين'
           :autoBk.wifi?' · النسخة على الواي فاي بس، ولو جه وقتها وانت على الداتا هتستنى لحد ما ترجع للواي فاي'
@@ -6119,7 +6154,9 @@ input[type=range]{touch-action:pan-x}
   window.khazinaVoice={handle:handleVoice,parse:parseFields,norm:norm};
 
   /* ---------- المزامنة اللحظية بين كل الأجهزة (Firebase Firestore) ---------- */
-  var syncRoom=null, syncActiveCode='', syncPresenceTimer=null, syncOnlineNames=[], syncLastAt=0;
+  var syncRoom=null, syncActiveCode='', syncPresenceTimer=null, syncOnlineNames=[], syncLastAt=0; var syncPresenceList=[], presenceRef=null;
+  function presenceBeat(){ if(!presenceRef) return; try{ presenceRef.set({name:syncDeviceName(),device:syncDeviceName(),user:currentUser?currentUser.name:'',userId:currentUser?currentUser.id:'',lastSeen:Date.now(),online:true}).catch(function(){}); }catch(e){} }
+  function renderOnlineChip(){ var el=$('onlineChip'); if(!el) return; var now=Date.now(),names=[]; (syncPresenceList||[]).forEach(function(p){ if(p.id===syncDeviceId()) return; if(p.online===false||now-(p.lastSeen||0)>=70000) return; var n=p.user||''; if(n&&names.indexOf(n)<0) names.push(n); }); if(names.length){ el.textContent='🟢 فاتح دلوقتي: '+names.join('، '); el.style.display=''; } else { el.textContent=''; el.style.display='none'; } }
   function syncDeviceId(){
     var id=''; try{ id=localStorage.getItem(LSK+'deviceId')||''; }catch(e){}
     if(!id){ id=genId()+genId(); try{ localStorage.setItem(LSK+'deviceId',id); }catch(e){} }
@@ -6261,29 +6298,18 @@ input[type=range]{touch-action:pan-x}
     }
     return chain;
   }
-  function startPresence(room){
-    if(presenceStarted) return; presenceStarted=true;
-    var ref=room.collection('presence').doc(syncDeviceId());
-    function beat(){
-      ref.set({name:syncDeviceName(),lastSeen:Date.now(),online:true}).catch(function(){});
-    }
-    beat();
-    if(syncPresenceTimer) clearInterval(syncPresenceTimer);
-    syncPresenceTimer=setInterval(beat,20000);
-    document.addEventListener('visibilitychange',function(){ if(!document.hidden) beat(); });
-    window.addEventListener('beforeunload',function(){
-      try{ ref.set({name:syncDeviceName(),lastSeen:Date.now(),online:false}); }catch(e){}
-    });
-    room.collection('presence').onSnapshot(function(s){
-      var now=Date.now();
-      syncOnlineNames=(s.docs||[]).map(function(d){return d.data();})
-        .filter(function(p){ return p.online!==false&&now-(p.lastSeen||0)<70000; })
-        .map(function(p){ return p.name||'جهاز'; });
-      var el=$('syncPresence');
-      if(el) el.textContent='الأجهزة المتصلة دلوقتي: '+syncOnlineNames.length+
-        (syncOnlineNames.length?' ('+syncOnlineNames.join('، ')+')':'');
-    },function(){});
-  }
+  function startPresence(room){ if(presenceStarted) return; presenceStarted=true; presenceRef=room.collection('presence').doc(syncDeviceId());
+    presenceBeat(); if(syncPresenceTimer) clearInterval(syncPresenceTimer); syncPresenceTimer=setInterval(presenceBeat,20000);
+    setInterval(renderOnlineChip,30000);
+    document.addEventListener('visibilitychange',function(){ if(!document.hidden) presenceBeat(); });
+    window.addEventListener('beforeunload',function(){ try{ presenceRef.set({name:syncDeviceName(),device:syncDeviceName(),user:currentUser?currentUser.name:'',userId:currentUser?currentUser.id:'',lastSeen:Date.now(),online:false}); }catch(e){} });
+    room.collection('presence').onSnapshot(function(s){ var now=Date.now();
+      syncPresenceList=(s.docs||[]).map(function(d){ var p=d.data()||{}; p.id=d.id; return p; });
+      syncOnlineNames=syncPresenceList.filter(function(p){ return p.online!==false&&now-(p.lastSeen||0)<70000; })
+        .map(function(p){ return p.user?(p.user+' ('+(p.device||p.name||'جهاز')+')'):(p.name||'جهاز'); });
+      var el=$('syncPresence'); if(el) el.textContent='الأجهزة المتصلة دلوقتي: '+syncOnlineNames.length+(syncOnlineNames.length?' ('+syncOnlineNames.join('، ')+')':'');
+      renderOnlineChip();
+    },function(){}); }
   /* ---------- موافقة الأجهزة: الطلب من الجهاز الجديد والموافقة من جهاز المسؤول ---------- */
   var authUid='', deviceStatus='', ownerUids=null, ownerLoaded=false, deviceLoaded=false;
   var deviceGateDismissed=false, roomSyncStarted=false, presenceStarted=false, syncMode='auto';
@@ -6629,21 +6655,22 @@ function startSync(cfg,code,mode){
   function rtAllowed(){
     if(rtNet.wifi&&rtNet.data) return true;
     if(!rtNet.wifi&&!rtNet.data) return false;
-    var n=(typeof bkNetType==='function')?bkNetType():'unknown';
+    var n=(typeof netTypeEff==='function')?netTypeEff():'unknown';
     if(n==='wifi') return !!rtNet.wifi;
     if(n==='data') return !!rtNet.data;
-    return true;
+    return false;
   }
   function applyRtNet(){
     if($('rtWifi')) $('rtWifi').checked=!!rtNet.wifi;
     if($('rtData')) $('rtData').checked=!!rtNet.data;
     var nn=$('rtNetNow');
-    if(nn){ var nt=(typeof bkNetType==='function')?bkNetType():'unknown';
-      nn.textContent='الشبكة دلوقتي: '+(nt==='wifi'?'واي فاي 📶':nt==='data'?'داتا التليفون 📱':nt==='offline'?'مفيش نت':'المتصفح مش عارف يحددها')
+    if(nn){ var nt=(typeof netTypeEff==='function')?netTypeEff():'unknown';
+      nn.textContent='الشبكة دلوقتي: '+(nt==='wifi'?'واي فاي 📶':nt==='data'?'داتا التليفون 📱':nt==='offline'?'مفيش نت':'بيتعرف عليها لوحده، ثواني')
       +(!(rtNet.wifi||rtNet.data)?' · ما علمتش على حاجة، التحديث اللحظي واقف ومش هيوصل جديد ولا هيتبعت لحد ما تعلّم على حاجة'
         :(rtNet.wifi&&rtNet.data)?' · التحديث اللحظي شغال على الاتنين'
         :rtNet.wifi?' · التحديث اللحظي على الواي فاي بس'
         :' · التحديث اللحظي على داتا التليفون بس'); }
+    var mb=$('manualNetBox'); if(mb){ var show=(typeof bkNetType==='function'&&bkNetType()==='unknown'&&netSingleRestriction()&&netTypeEff()==='unknown'); mb.style.display=show?'flex':'none'; var bw=$('btnNetWifi'),bd=$('btnNetData'),nt2=netTypeEff(); if(bw) bw.style.outline=(nt2==='wifi')?'2px solid #22a85c':''; if(bd) bd.style.outline=(nt2==='data')?'2px solid #22a85c':''; }
     if(syncRoom&&syncRoom.firestore){
       if(!rtAllowed()&&!rtPaused){ rtPaused=true; try{ syncRoom.firestore.disableNetwork(); }catch(e){}
         syncStatus('⏸ التحديث اللحظي واقف حسب اختيار الشبكة، شغلك بيتحفظ على الجهاز وهيتبعت أول ما يشتغل تاني',false); }
@@ -6656,7 +6683,12 @@ function startSync(cfg,code,mode){
     try{ localStorage.setItem(LSK+'rtnet',JSON.stringify(rtNet)); }catch(e){}
     applyRtNet();
   }); });
-  window.addEventListener('online',applyRtNet);
+  if($('btnNetWifi')) $('btnNetWifi').addEventListener('click',function(){ setManualNet('wifi'); });
+  if($('btnNetData')) $('btnNetData').addEventListener('click',function(){ setManualNet('data'); });
+  window.addEventListener('online',function(){ applyRtNet(); checkPublicIp(true); });
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden){ applyRtNet(); checkPublicIp(); } });
+  setInterval(function(){ if(!document.hidden) checkPublicIp(); },60000);
+  checkPublicIp();
   try{ var _rc=navigator.connection||navigator.mozConnection||navigator.webkitConnection;
     if(_rc&&_rc.addEventListener) _rc.addEventListener('change',applyRtNet); }catch(e){}
   function initSync(){
