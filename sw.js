@@ -1,6 +1,6 @@
 // Khazina offline + push service worker
-const CACHE = 'khazina-offline-v2';
-const CORE = ['./', './index.html'];
+const CACHE = 'khazina-offline-v1';
+const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -68,6 +68,8 @@ self.addEventListener('push', (event) => {
   const title = data.title || 'الخزينة';
   const options = {
     body: data.body || data.text || 'عندك تنبيه جديد',
+    icon: './icon-192.png',
+    badge: './icon-192.png',
     dir: 'rtl',
     lang: 'ar',
     data: { url: data.url || './' }
