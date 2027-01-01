@@ -606,7 +606,7 @@ html[data-has-bgimg="1"][data-scheme="light"] #lock::after{background:#ffffff;op
 .dupbadge{font-size:10px!important;padding:1px 7px!important}
 
 .chat-badge{background:#e11d48;color:#fff;border-radius:99px;padding:0 7px;font-size:12px;font-weight:900}
-#ringModal,#chatModal,#ringInModal,#chatMsgMenu{position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.55);align-items:center;justify-content:center;padding:14px}
+#ringModal,#notesModal,#chatModal,#ringInModal,#chatMsgMenu{position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.55);align-items:center;justify-content:center;padding:14px}
 #ringInModal{z-index:1300}
 #chatMsgMenu{z-index:1350}
 .chat-msg{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -796,6 +796,7 @@ input[type=range]{touch-action:pan-x}
       <button type="button" class="ghost" id="btnCalc">🧮 حاسبة</button>
       <button type="button" class="ghost" id="btnSettings">⚙ الإعدادات</button>
       <button type="button" class="ghost" id="btnLock">🔒 قفل</button>
+      <button type="button" class="ghost" id="btnNotes" title="ملاحظات">📝 ملاحظات</button>
       <button type="button" class="ghost" id="btnChat" title="دردشة مع المستخدمين">💬 دردشة <span class="chat-badge" id="chatBadge" style="display:none"></span></button>
       <button type="button" id="btnTopDone" style="display:none">✅ تم</button>
       <span id="topHint" style="display:none;font-size:13px;font-weight:800">دوس أيقونة وبعدين دوس اللي عايز تبدل معاها</span>
@@ -1284,7 +1285,7 @@ input[type=range]{touch-action:pan-x}
   </div>
 
   <div id="secSync">
-    <div class="sub-h">المزامنة اللحظية بين كل الأجهزة <span style="font-size:11px;opacity:.75">(نسخة مزامنة 82)</span></div>
+    <div class="sub-h">المزامنة اللحظية بين كل الأجهزة <span style="font-size:11px;opacity:.75">(نسخة مزامنة 86)</span></div>
     <div class="muted" style="margin-bottom:6px">🔒 بيانات الربط مخفية ومقفولة برقم المسؤول، عشان محدش يلعب فيها ولا تظهر في صورة. المزامنة نفسها شغالة لوحدها من غير ما تفتح القفل. افتحه بس لما تربط جهاز جديد أو تغيّر حاجة.</div>
     <div class="row">
       <button type="button" class="ghost" id="btnSyncUnlock">🔒 فتح قفل المزامنة (للمسؤول)</button>
@@ -1338,7 +1339,7 @@ input[type=range]{touch-action:pan-x}
   </div>
   <div id="secBio">
     <div class="sub-h">بصمة الوجه والإصبع</div>
-    <div class="muted" style="margin-bottom:6px">فعّلها مرة واحدة من هنا، وبعد كده افتح من شاشة القفل بالبصمة. لازم البرنامج يكون مفتوح في سفاري من رابط https (زي GitHub Pages)، البصمة ما بتشتغلش من ملف ولا من جوه معاينة.</div>
+    <div class="muted" style="margin-bottom:6px">كل واحد يفعّلها مرة واحدة على تليفونه هو بعد ما يدخل برقمه السري، وبعد كده تفتح باسمه من شاشة القفل. لازم البرنامج يكون مفتوح في سفاري من رابط https (زي GitHub Pages)، البصمة ما بتشتغلش من ملف ولا من جوه معاينة.</div>
     <button type="button" class="ghost" id="btnBioEnroll">👆 تفعيل البصمة على الجهاز ده</button>
     <div class="msg" id="bioMsg"></div>
   </div>
@@ -1409,6 +1410,26 @@ input[type=range]{touch-action:pan-x}
       <button type="button" class="ghost" id="btnRingAll">اختار الكل</button>
       <button type="button" class="ghost" id="btnRingClose">قفل</button>
     </div>
+  </div>
+</div>
+<div id="notesModal" style="display:none">
+  <div class="rc-card">
+    <div class="row" style="align-items:center;gap:8px"><b style="flex:1;font-size:16px" id="notesTitle">📝 ملاحظات</b><button type="button" class="ghost" id="btnNotesClose">✖ قفل</button></div>
+    <textarea id="noteIn" rows="3" lang="ar" dir="rtl" placeholder="اكتب ملاحظة هنا..." style="width:100%;box-sizing:border-box;font-size:16px;padding:10px;border-radius:10px"></textarea>
+    <div class="row" style="gap:8px;align-items:center"><label for="noteWho" style="font-weight:800">👁 مين يقدر يشوفها؟</label>
+    <select id="noteWho" style="flex:1;font-size:15px;padding:8px;border-radius:10px">
+      <option value="all">الكل</option>
+      <option value="only">أنا بس 🔒</option>
+      <option value="pick">ناس معينة أختارهم</option>
+    </select></div>
+    <div id="notePick" style="display:none;border:1px solid var(--line);border-radius:12px;padding:10px"></div>
+    <div class="row" style="gap:8px"><button type="button" id="btnNoteSave" style="flex:1">💾 حفظ الملاحظة</button><button type="button" class="ghost" id="btnNoteCancel" style="display:none">إلغاء التعديل</button></div>
+    <div class="msg" id="noteMsg"></div>
+    <div class="row" style="gap:8px">
+      <button type="button" class="ghost small" data-notefilter="all" style="flex:1">اللي باينة لي</button>
+      <button type="button" class="ghost small" data-notefilter="mine" style="flex:1">ملاحظاتي أنا</button>
+    </div>
+    <div id="notesList" style="overflow-y:auto;display:flex;flex-direction:column;gap:8px"></div>
   </div>
 </div>
 <div id="chatModal" style="display:none">
@@ -1577,7 +1598,7 @@ input[type=range]{touch-action:pan-x}
     ['viewTransfers','شوف حركات التحويل في الجدول',1],['viewBoxEach','شوف رصيد كل خزنة لوحدها',1],
     ['ringUsers','يرن على المستخدمين',1],['chatUsers','الدردشة مع المستخدمين',1],['callUsers','مكالمة صوت وفيديو مع المستخدمين',1]
   ];
-  var S={boxes:[],accounts:[],items:[],moves:[],users:[],chats:[],alerts:[],calls:[],chunks:[]}, theme=Object.assign({},DEFAULT_THEME);
+  var S={boxes:[],accounts:[],items:[],moves:[],users:[],chats:[],alerts:[],calls:[],chunks:[],notes:[]}, theme=Object.assign({},DEFAULT_THEME);
   var db=null, useDb=false, adminHash=null, factoryHash=null, isAdmin=false, currentUser=null;
   var pendingDel=null, selMoves={}, mode='in', editId=null, lastToday=null, rec=null, listening=false;
   var pinnedBoxId=null, lockPin='', lockWho='admin', setupStep=0, setupFirst='', editingUserId=null, creatingDefaultBox=false, reopenedDay=null, factoryArmed=false;
@@ -1695,7 +1716,7 @@ input[type=range]{touch-action:pan-x}
 
   /* ---------- storage ---------- */
   function loadLocal(){
-    ['boxes','accounts','items','moves','users','chats','alerts'].forEach(function(c){ try{ S[c]=JSON.parse(localStorage.getItem(LSK+c)||'[]'); }catch(e){ S[c]=[]; } });
+    ['boxes','accounts','items','moves','users','chats','alerts','notes'].forEach(function(c){ try{ S[c]=JSON.parse(localStorage.getItem(LSK+c)||'[]'); }catch(e){ S[c]=[]; } });
     try{ var t=JSON.parse(localStorage.getItem(LSK+'theme')||'null'); if(t) theme=Object.assign({},DEFAULT_THEME,t); adminHash=localStorage.getItem(LSK+'admin'); factoryHash=localStorage.getItem(LSK+'factory'); }catch(e){}
   }
   function saveLocal(c){ try{ localStorage.setItem(LSK+c,JSON.stringify(S[c])); }catch(e){} }
@@ -1703,7 +1724,7 @@ input[type=range]{touch-action:pan-x}
   var subscribed=false;
   function subscribe(){
     if(subscribed) return; subscribed=true;
-    ['boxes','accounts','items','moves','users','chats','alerts','calls','chunks'].forEach(function(c){
+    ['boxes','accounts','items','moves','users','chats','alerts','calls','chunks','notes'].forEach(function(c){
       db.collection(c).onSnapshot(function(s){
         S[c]=(s.docs||[]).map(withId);
         if(c!=='calls'&&c!=='chunks') saveLocal(c);
@@ -2012,7 +2033,7 @@ input[type=range]{touch-action:pan-x}
     if($('btnRing')) $('btnRing').style.display=perm('ringUsers')?'':'none';
     if($('btnChat')) $('btnChat').style.display=perm('chatUsers')?'':'none';
     if($('secSync')) $('secSync').style.display=perm('syncSettings')?'':'none';
-    if($('secBio')) $('secBio').style.display=perm('bioSettings')?'':'none'; renderAutoLock(); if(typeof renderDeviceBox==='function') renderDeviceBox();
+    if($('secBio')) $('secBio').style.display=currentUser?'':'none'; renderAutoLock(); if(typeof renderDeviceBox==='function') renderDeviceBox();
     if($('sync')) $('sync').style.display=perm('viewSyncStatus')?'':'none';
     if($('accPick')&&$('accPick').closest('.field')) $('accPick').closest('.field').style.display=perm('searchAccounts')?'':'none';
     if($('itemPick')&&$('itemPick').closest('.field')) $('itemPick').closest('.field').style.display=perm('searchAccounts')?'':'none';
@@ -4892,26 +4913,33 @@ input[type=range]{touch-action:pan-x}
     return '';
   }
   function bioEnroll(){
-    if(!isAdmin) return setMsg('bioMsg','التفعيل للمسؤول بس',false);
+    if(!currentUser) return setMsg('bioMsg','ادخل برقمك السري الأول وبعدين فعّل البصمة',false);
     var why=bioWhy(); if(why) return setMsg('bioMsg',why,false);
     if(!bioAvailable()) return setMsg('bioMsg','المتصفح ده مش بيدعم البصمة، افتح البرنامج في سفاري من رابط https',false);
     var mk=function(uv,rk){ return navigator.credentials.create({publicKey:{
       challenge:crypto.getRandomValues(new Uint8Array(32)),
       rp:{name:'Khazina'},
-      user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'admin',displayName:'Admin'},
+      user:{id:crypto.getRandomValues(new Uint8Array(16)),name:(currentUser?currentUser.name:'admin'),displayName:(currentUser?currentUser.name:'Admin')},
       pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
       authenticatorSelection:{authenticatorAttachment:'platform',userVerification:uv,residentKey:rk,requireResidentKey:false},
       attestation:'none',timeout:60000
     }}); };
     var done=function(cred){
-      try{ localStorage.setItem(LSK+'bioCred',b64u(cred.rawId)); }catch(e){}
-      setMsg('bioMsg','اتفعّلت البصمة على الجهاز ده ✅ اقفل وافتح بالبصمة',true);
+      try{ localStorage.setItem(LSK+'bioCred',b64u(cred.rawId)); localStorage.setItem(LSK+'bioUser',isAdmin?'admin':currentUser.id); localStorage.setItem(LSK+'bioName',currentUser?currentUser.name:''); if(typeof renderBioBtn==='function') renderBioBtn(); }catch(e){}
+      setMsg('bioMsg','اتفعّلت البصمة على الجهاز ده باسم '+(currentUser?currentUser.name:'')+' ✅ اقفل وافتح بالبصمة',true);
     };
     mk('required','preferred').then(done).catch(function(e1){
       mk('preferred','discouraged').then(done).catch(function(e2){
         setMsg('bioMsg','ما اتفعّلتش ('+((e2&&e2.name)||'خطأ')+'). افتح البرنامج في سفاري من رابط https مش من المعاينة، واسمح ببصمة الوجه لما يطلبها',false);
       });
     });
+  }
+
+  function renderBioBtn(){
+    var nm=''; try{ nm=localStorage.getItem(LSK+'bioName')||''; }catch(e){}
+    var has=!!bioCredId();
+    if($('btnFace')) $('btnFace').textContent='👤 بصمة الوجه'+(has&&nm?' ('+nm+')':'');
+    if($('btnBioEnroll')) $('btnBioEnroll').textContent=has?'👆 إعادة تفعيل البصمة على الجهاز ده':'👆 تفعيل البصمة على الجهاز ده';
   }
   function bioLogin(){
     var bw=bioWhy(); if(bw) return lockError(bw+'، أو ادخل بالرقم السري');
@@ -4922,15 +4950,100 @@ input[type=range]{touch-action:pan-x}
       challenge:crypto.getRandomValues(new Uint8Array(32)),
       allowCredentials:[{type:'public-key',id:unb64u(id),transports:['internal']}],
       userVerification:'required',timeout:60000
-    }}).then(function(){ loginAs({id:'admin',name:adminLabel(),perms:{}},true); })
-      .catch(function(e){ var n=(e&&e.name)||''; if(n==='InvalidStateError'||n==='NotFoundError') lockError('البصمة دي كانت متفعّلة على العنوان القديم ومش هتشتغل هنا. ادخل بالرقم السري وفعّلها من الإعدادات ← بصمة الوجه والإصبع'); else if(n==='NotAllowedError') lockError('بصمة الوجه اتلغت أو ما اتسمحش بيها، جرب تاني أو ادخل بالرقم السري'); else lockError('البصمة ما اتعرفتش ('+n+')، جرب تاني أو ادخل بالرقم السري'); });
+    }}).then(function(){ var who='admin'; try{ who=localStorage.getItem(LSK+'bioUser')||'admin'; }catch(e){} if(who==='admin'){ loginAs({id:'admin',name:adminLabel(),perms:{}},true); return; } var u=S.users.find(function(x){return x.id===who&&x.active!==false;}); if(u) loginAs(u,false); else lockError('المستخدم اللي البصمة متفعّلة باسمه مش موجود أو موقوف، ادخل بالرقم السري وفعّلها تاني من الإعدادات'); })
+      .catch(function(e){ var n=(e&&e.name)||''; if(n==='InvalidStateError'||n==='NotFoundError'){ try{ localStorage.removeItem(LSK+'bioCred'); localStorage.removeItem(LSK+'bioUser'); localStorage.removeItem(LSK+'bioName'); }catch(e2){} if(typeof renderBioBtn==='function') renderBioBtn(); lockError('التفعيل القديم للبصمة اتمسح لأنه كان على عنوان تاني. ادخل بالرقم السري وفعّلها من الإعدادات ← بصمة الوجه والإصبع'); } else if(n==='NotAllowedError') lockError('بصمة الوجه اتلغت أو ما اتسمحش بيها، جرب تاني أو ادخل بالرقم السري'); else lockError('البصمة ما اتعرفتش ('+n+')، جرب تاني أو ادخل بالرقم السري'); });
   }
+
+  /* ---------- الملاحظات ---------- */
+  var editingNoteId=null, noteFilter='all';
+  function myNoteId(){ return isAdmin?'admin':(currentUser?currentUser.id:''); }
+  function notePeople(){
+    var list=[{id:'admin',name:adminLabel()}];
+    activeUsers().forEach(function(u){ list.push({id:u.id,name:u.name}); });
+    return list;
+  }
+  function noteNameOf(id){
+    if(id==='admin') return adminLabel();
+    var u=(S.users||[]).find(function(x){return x.id===id;});
+    return u?u.name:'مستخدم اتحذف';
+  }
+  function canSeeNote(n){
+    if(!n.vis||n.vis==='all') return true;
+    var me=myNoteId();
+    if(n.byId&&n.byId===me) return true;
+    return (n.viewers||[]).indexOf(me)>=0;
+  }
+  function noteVisLabel(n){
+    if(!n.vis||n.vis==='all') return '👁 الكل';
+    if(n.vis==='only') return '🔒 صاحبها بس';
+    var names=(n.viewers||[]).map(noteNameOf);
+    return '👁 '+(names.length?names.join('، '):'صاحبها بس');
+  }
+  function renderNotePick(selected){
+    selected=selected||[];
+    var me=myNoteId();
+    var people=notePeople().filter(function(x){return x.id!==me;});
+    $('notePick').innerHTML=people.length?people.map(function(x){
+      return '<label style="display:flex;align-items:center;gap:8px;padding:6px 2px;font-size:15px"><input type="checkbox" data-noteviewer="'+esc(x.id)+'"'+(selected.indexOf(x.id)>=0?' checked':'')+' style="width:20px;height:20px">'+esc(x.name)+'</label>';
+    }).join(''):'<div class="muted">ما فيش مستخدمين تانيين لسه</div>';
+  }
+  function syncNoteWho(){
+    var v=$('noteWho').value;
+    $('notePick').style.display=v==='pick'?'':'none';
+    if(v==='pick') renderNotePick(Array.prototype.map.call(document.querySelectorAll('[data-noteviewer]:checked'),function(c){return c.getAttribute('data-noteviewer');}));
+  }
+  function resetNoteForm(){
+    editingNoteId=null; $('noteIn').value=''; $('noteWho').value='all';
+    $('notePick').style.display='none'; renderNotePick([]);
+    $('btnNoteSave').textContent='💾 حفظ الملاحظة'; $('btnNoteCancel').style.display='none';
+  }
+  function fmtNoteDate(ts){ try{ return new Date(ts).toLocaleString('ar-EG',{day:'numeric',month:'numeric',hour:'numeric',minute:'2-digit'}); }catch(e){ return ''; } }
+  function renderNotes(){
+    var me=myNoteId();
+    var list=(S.notes||[]).filter(canSeeNote).filter(function(n){return noteFilter!=='mine'||n.byId===me||(!n.byId&&isAdmin);}).slice().sort(function(a,b){return (b.ts||0)-(a.ts||0);});
+    Array.prototype.forEach.call(document.querySelectorAll('[data-notefilter]'),function(b){ var on=b.getAttribute('data-notefilter')===noteFilter; b.style.fontWeight=on?'900':''; b.style.outline=on?'2px solid currentColor':''; });
+    $('notesList').innerHTML=list.length?list.map(function(n){
+      var mine=!n.byId?isAdmin:(n.byId===me);
+      return '<div style="border:1px solid var(--line);border-radius:12px;padding:10px">'+
+        '<div style="white-space:pre-wrap;word-break:break-word;font-size:15px;line-height:1.6">'+esc(n.text||'')+'</div>'+
+        '<div class="muted" style="margin-top:6px;font-size:12px">'+esc(n.byName||'')+(n.ts?' · '+fmtNoteDate(n.ts):'')+' · '+esc(noteVisLabel(n))+'</div>'+
+        (mine?'<div class="row" style="gap:6px;margin-top:8px"><button type="button" class="ghost small" data-noteedit="'+esc(n.id)+'">✏️ تعديل</button>'+
+        '<button type="button" class="danger small" data-notedel="'+esc(n.id)+'">حذف</button></div>':'')+'</div>';
+    }).join(''):'<div class="muted">ما فيش ملاحظات باينة ليك لسه، اكتب أول ملاحظة فوق واحفظها</div>';
+  }
+  function openNotes(){ if($('notesTitle')) $('notesTitle').textContent='📝 ملاحظات'+(currentUser?' '+currentUser.name:''); renderNotePick([]); renderNotes(); $('notesModal').style.display='flex'; setTimeout(function(){ $('noteIn').focus(); },60); }
+  $('btnNotes').addEventListener('click',openNotes);
+  $('btnNotesClose').addEventListener('click',function(){ $('notesModal').style.display='none'; });
+  $('notesModal').addEventListener('click',function(e){ if(e.target===$('notesModal')) $('notesModal').style.display='none'; });
+  $('noteWho').addEventListener('change',syncNoteWho);
+  Array.prototype.forEach.call(document.querySelectorAll('[data-notefilter]'),function(b){ b.addEventListener('click',function(){ noteFilter=b.getAttribute('data-notefilter'); renderNotes(); }); });
+  $('btnNoteCancel').addEventListener('click',resetNoteForm);
+  $('btnNoteSave').addEventListener('click',function(){
+    var t=($('noteIn').value||'').trim();
+    if(!t) return setMsg('noteMsg','اكتب الملاحظة الأول',false);
+    var vis=$('noteWho').value;
+    var viewers=vis==='pick'?Array.prototype.map.call(document.querySelectorAll('[data-noteviewer]:checked'),function(c){return c.getAttribute('data-noteviewer');}):[];
+    if(vis==='pick'&&!viewers.length) return setMsg('noteMsg','اختار واحد على الأقل يقدر يشوفها، أو خليها أنا بس',false);
+    var done=function(){ resetNoteForm(); renderNotes(); setMsg('noteMsg','اتحفظت ✅',true); };
+    if(editingNoteId){
+      var old=(S.notes||[]).find(function(x){return x.id===editingNoteId;});
+      put('notes',Object.assign({},old||{id:editingNoteId},{text:t,ts:Date.now(),vis:vis,viewers:viewers})).then(done).catch(done);
+    } else {
+      put('notes',{id:genId(),text:t,ts:Date.now(),byId:myNoteId(),byName:currentUser?currentUser.name:'',vis:vis,viewers:viewers}).then(done).catch(done);
+    }
+  });
+  $('notesList').addEventListener('click',function(e){
+    var ed=e.target.closest?e.target.closest('[data-noteedit]'):null;
+    if(ed){ var n=(S.notes||[]).find(function(x){return x.id===ed.getAttribute('data-noteedit');}); if(n){ editingNoteId=n.id; $('noteIn').value=n.text||''; $('noteWho').value=n.vis||'all'; renderNotePick(n.viewers||[]); $('notePick').style.display=$('noteWho').value==='pick'?'':'none'; $('btnNoteSave').textContent='💾 حفظ التعديل'; $('btnNoteCancel').style.display=''; $('noteIn').focus(); } return; }
+    var del=e.target.closest?e.target.closest('[data-notedel]'):null;
+    if(del&&confirm('حذف الملاحظة دي؟')) removeDocs('notes',[del.getAttribute('data-notedel')]).then(renderNotes);
+  });
   $('btnEmergency').addEventListener('click',function(){
     lockPin=''; updateDots();
     $('pinHint').textContent='اكتب رقم الطوارئ وبعدين دوس الزرار الأخضر';
     $('lockMsg').textContent='';
   });
-  $('btnFace').addEventListener('click',bioLogin);
+  $('btnFace').addEventListener('click',bioLogin); renderBioBtn();
   $('btnFinger').addEventListener('click',bioLogin);
   $('btnBioEnroll').addEventListener('click',bioEnroll); if(bioCredId()) $('btnBioEnroll').textContent='👆 إعادة تفعيل البصمة على الجهاز ده';
   $('btnEnter').addEventListener('click',tryLogin);
