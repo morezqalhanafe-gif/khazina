@@ -1,58 +1,89 @@
-/* الخزينة: نسخة أوفلاين على الجهاز */
-var CACHE='khazina-offline-v7';
-var CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icons/icon-1.png','./icons/icon-2.png','./icons/icon-3.png','./icons/icon-4.png','./icons/icon-5.png','./icons/icon-6.png',
-  'https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js',
-  'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js',
-  'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js'];
-self.addEventListener('install',function(e){
-  e.waitUntil(caches.open(CACHE).then(function(c){
-    return Promise.all(CORE.map(function(u){ return c.add(u).catch(function(){}); }));
-  }).then(function(){ return self.skipWaiting(); }));
-});
-self.addEventListener('activate',function(e){
-  e.waitUntil(caches.keys().then(function(keys){
-    return Promise.all(keys.filter(function(k){return k!==CACHE;}).map(function(k){return caches.delete(k);}));
-  }).then(function(){ return self.clients.claim(); }));
-});
-self.addEventListener('fetch',function(e){
-  if(e.request.method!=='GET') return;
-  var url=new URL(e.request.url);
-  var isPage=e.request.mode==='navigate'||url.pathname.endsWith('/')||url.pathname.endsWith('/index.html');
-  if(isPage){
-    e.respondWith(fetch(e.request).then(function(res){
-      var copy=res.clone();
-      caches.open(CACHE).then(function(c){ c.put('./index.html',copy); });
-      return res;
-    }).catch(function(){
-      return caches.match('./index.html').then(function(r){ return r||caches.match('./'); });
-    }));
-    return;
-  }
-  e.respondWith(caches.match(e.request).then(function(hit){
-    if(hit) return hit;
-    return fetch(e.request).then(function(res){
-      if(res&&(res.ok||res.type==='opaque')){
-        var copy=res.clone();
-        caches.open(CACHE).then(function(c){ c.put(e.request,copy); });
-      }
-      return res;
-    });
-  }));
+// Khazina offline + push service worker
+const CACHE = 'khazina-offline-v2';
+const CORE = ['./', './index.html'];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE)
+      .then((cache) => Promise.all(CORE.map((url) => cache.add(url).catch(() => null))))
+      .then(() => self.skipWaiting())
+  );
 });
 
-self.addEventListener('push',function(e){
-  var d={title:'الخزينة',body:'في تنبيه جديد',tag:'khazina',url:'./index.html'};
-  try{ if(e.data) d=Object.assign(d,e.data.json()); }catch(err){ try{ d.body=e.data.text(); }catch(e2){} }
-  e.waitUntil(self.registration.showNotification(d.title,{
-    body:d.body,tag:d.tag,renotify:true,icon:'./icon-192.png',badge:'./icon-192.png',
-    vibrate:[300,150,300,150,300],data:{url:d.url||'./index.html'}
-  }));
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
 });
-self.addEventListener('notificationclick',function(e){
-  e.notification.close();
-  var target=(e.notification.data&&e.notification.data.url)||'./index.html';
-  e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(function(list){
-    for(var i=0;i<list.length;i++){ if('focus' in list[i]) return list[i].focus(); }
-    if(clients.openWindow) return clients.openWindow(target);
-  }));
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+});
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.pathname.endsWith('/sw.js')) return;
+
+  // Opening the app: fresh copy when online, saved copy when offline.
+  if (req.mode === 'navigate') {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE).then((cache) => cache.put('./index.html', copy)).catch(() => null);
+          return res;
+        })
+        .catch(() => caches.match('./index.html').then((r) => r || caches.match('./')))
+    );
+    return;
+  }
+
+  const cacheableDest = ['script', 'style', 'font', 'image', 'manifest'];
+  if (url.origin === self.location.origin || cacheableDest.includes(req.destination)) {
+    event.respondWith(
+      caches.match(req).then((cached) => {
+        const network = fetch(req)
+          .then((res) => {
+            if (res && (res.ok || res.type === 'opaque')) {
+              const copy = res.clone();
+              caches.open(CACHE).then((cache) => cache.put(req, copy)).catch(() => null);
+            }
+            return res;
+          })
+          .catch(() => cached);
+        return cached || network;
+      })
+    );
+  }
+});
+
+self.addEventListener('push', (event) => {
+  let data = {};
+  try { data = event.data ? event.data.json() : {}; }
+  catch (e) { data = { body: event.data ? event.data.text() : '' }; }
+  const title = data.title || 'الخزينة';
+  const options = {
+    body: data.body || data.text || 'عندك تنبيه جديد',
+    dir: 'rtl',
+    lang: 'ar',
+    data: { url: data.url || './' }
+  };
+  event.waitUntil(self.registration.showNotification(title, options));
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const target = (event.notification.data && event.notification.data.url) || './';
+  event.waitUntil(
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      for (const client of list) {
+        if ('focus' in client) return client.focus();
+      }
+      if (clients.openWindow) return clients.openWindow(target);
+    })
+  );
 });
