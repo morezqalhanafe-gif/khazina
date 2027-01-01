@@ -415,7 +415,7 @@ tr.gs-flash td{background:#fff3c4!important;color:#111!important}
 .bk-time-row label{display:flex;gap:4px;align-items:center;white-space:nowrap}
 .bk-time-row input[type=time]{width:108px;height:32px;font-size:13px;padding:2px 6px;border:1px solid #b9c6de;border-radius:8px;background:#fff;color:#12233f}
 #autoBkBanner{position:fixed;left:10px;right:10px;bottom:14px;z-index:999;background:#12233f;color:#fff;border-radius:14px;padding:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;font-weight:700}
-#closeBkModal,#pinConfirmModal{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.55);align-items:center;justify-content:center;padding:18px}
+#closeBkModal,#pinConfirmModal{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.55);align-items:center;justify-content:center;padding:18px} #pinConfirmModal{z-index:1700}
 .closebk-card{background:var(--sheet);color:var(--ink);border-radius:16px;padding:16px;width:100%;max-width:380px}
 #btnAI{position:fixed;left:12px;bottom:12px;z-index:1100;width:52px;height:52px;border-radius:50%;border:none;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;font-size:24px;box-shadow:0 4px 16px rgba(0,0,0,.35);cursor:pointer}
 #aiPanel{position:fixed;left:10px;right:10px;bottom:74px;z-index:1100;max-width:430px;margin:auto;background:#0f1e38;color:#fff;border-radius:16px;padding:12px;display:none;flex-direction:column;gap:8px;box-shadow:0 8px 30px rgba(0,0,0,.45);font-size:13px}
@@ -726,6 +726,18 @@ html,body{touch-action:pan-y;overscroll-behavior-x:none}
 .table-wrap{touch-action:pan-x pan-y}
 input[type=range]{touch-action:pan-x}
 @media (max-width:700px){input,select,textarea{font-size:16px!important}}
+
+/* v81: X الإعدادات ثابت فوق والصفحة تنزل لتحت */
+#setModal{align-items:center!important;padding:6px!important}
+#setModal>.sheet{max-height:calc(100vh - 12px)!important;max-height:calc(100dvh - 12px)!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain;padding-top:0!important}
+#setModal>.sheet>.head{position:sticky;top:0;z-index:20;background:var(--sheet);padding:14px 2px 10px;margin:0 0 8px!important;border-bottom:1px solid var(--line)}
+#setClose{min-width:46px!important;min-height:46px!important;font-size:20px!important;font-weight:900;line-height:1;flex:0 0 auto}
+
+/* v82: صورة صغيرة جنب الاسم */
+.avatar{width:26px;height:26px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-inline-end:6px;border:1px solid var(--line)}
+.avatar-lg{width:38px;height:38px}
+.avatar-ph{display:inline-flex;align-items:center;justify-content:center;background:var(--line);font-size:14px}
+.userchip{display:inline-flex;align-items:center}
 </style>
 </head>
 <body>
@@ -1272,7 +1284,7 @@ input[type=range]{touch-action:pan-x}
   </div>
 
   <div id="secSync">
-    <div class="sub-h">المزامنة اللحظية بين كل الأجهزة <span style="font-size:11px;opacity:.75">(نسخة مزامنة 78)</span></div>
+    <div class="sub-h">المزامنة اللحظية بين كل الأجهزة <span style="font-size:11px;opacity:.75">(نسخة مزامنة 82)</span></div>
     <div class="muted" style="margin-bottom:6px">🔒 بيانات الربط مخفية ومقفولة برقم المسؤول، عشان محدش يلعب فيها ولا تظهر في صورة. المزامنة نفسها شغالة لوحدها من غير ما تفتح القفل. افتحه بس لما تربط جهاز جديد أو تغيّر حاجة.</div>
     <div class="row">
       <button type="button" class="ghost" id="btnSyncUnlock">🔒 فتح قفل المزامنة (للمسؤول)</button>
@@ -1350,7 +1362,7 @@ input[type=range]{touch-action:pan-x}
     <div id="deviceGateTxt" style="color:#c7d4f2;line-height:1.8;margin-bottom:14px">الجهاز ده بعت طلب دخول، والطلب هيظهر على جهاز المسؤول. مش هيتفتح ولا هيشوف البيانات غير لما المسؤول يوافق من جهازه.</div>
     <div class="field" style="text-align:right"><label for="deviceGateName" style="color:#c7d4f2">اسم الجهاز ده (هيظهر للمسؤول)</label><input id="deviceGateName" placeholder="مثال: تليفون خالد" autocomplete="off"></div>
     <button type="button" id="btnDeviceGateSend" style="width:100%;margin-top:10px">📨 ابعت / حدّث طلب الموافقة</button>
-    <button type="button" class="ghost" id="btnDeviceGateAdmin" style="width:100%;margin-top:8px">🛡 أنا المسؤول، دخول لتفعيل الجهاز ده</button>
+    <button type="button" class="ghost" id="btnDeviceGateAdmin" style="width:100%;margin-top:8px">🛡 أنا المسؤول، دخول بالرقم السري لتفعيل الجهاز ده</button>
     <div class="msg" id="deviceGateMsg"></div>
   </div>
 </div>
@@ -1704,7 +1716,7 @@ input[type=range]{touch-action:pan-x}
     db.doc('settings/theme').onSnapshot(function(s){ if(s&&s.exists){ theme=Object.assign({},DEFAULT_THEME,s.data()); try{localStorage.setItem(LSK+'theme',JSON.stringify(theme));}catch(e){} } applyTheme(); });
     db.doc('settings/push').onSnapshot(function(s){ if(s&&s.exists&&s.data().url) setPushUrl(s.data().url); });
     db.doc('settings/autolock').onSnapshot(function(s){ if(s&&s.exists&&typeof s.data().mins!=='undefined') setAutoLockMins(s.data().mins,false); });
-    db.doc('settings/admin').onSnapshot(function(s){ if(s&&s.exists){ adminHash=s.data().hash||adminHash; if(typeof s.data().name==='string'){ adminName=s.data().name; try{ localStorage.setItem(LSK+'adminName',adminName); }catch(e){} if(isAdmin&&currentUser) currentUser.name=adminLabel(); } } try{ if(adminHash)localStorage.setItem(LSK+'admin',adminHash); }catch(e){} renderAdmin(); renderLockUsers(); });
+    db.doc('settings/admin').onSnapshot(function(s){ if(s&&s.exists){ adminHash=s.data().hash||adminHash; if(typeof s.data().photo==='string'){ adminPhoto=s.data().photo; try{ localStorage.setItem(LSK+'adminPhoto',adminPhoto); }catch(e){} } if(typeof s.data().name==='string'){ adminName=s.data().name; try{ localStorage.setItem(LSK+'adminName',adminName); }catch(e){} if(isAdmin&&currentUser) currentUser.name=adminLabel(); } } try{ if(adminHash)localStorage.setItem(LSK+'admin',adminHash); }catch(e){} renderAdmin(); renderLockUsers(); });
     db.doc('settings/factory').onSnapshot(function(s){ if(s&&s.exists) factoryHash=s.data().hash||factoryHash; try{ if(factoryHash)localStorage.setItem(LSK+'factory',factoryHash); }catch(e){} renderFactoryPinLabel(); });
     db.doc('settings/columns').onSnapshot(function(s){ colOrder=validCols(s&&s.exists?s.data().order:null); if(s&&s.exists&&s.data().widths) colWidths=validWidths(s.data().widths); try{localStorage.setItem(LSK+'cols',JSON.stringify(colOrder));localStorage.setItem(LSK+'colw',JSON.stringify(colWidths));}catch(e){} renderDay(); renderColList(); });
     db.doc('settings/reopened').onSnapshot(function(s){ reopenedDay=(s&&s.exists)?(s.data().day||null):null; try{ if(reopenedDay)localStorage.setItem(LSK+'reopened',reopenedDay); else localStorage.removeItem(LSK+'reopened'); }catch(e){} render(); });
@@ -1739,13 +1751,13 @@ input[type=range]{touch-action:pan-x}
     if(useDb) return db.doc('settings/factory').set({hash:h});
     return Promise.resolve();
   }
-  var adminName=''; try{ adminName=localStorage.getItem(LSK+'adminName')||''; }catch(e){}
+  var adminName=''; try{ adminName=localStorage.getItem(LSK+'adminName')||''; }catch(e){} var adminPhoto=''; try{ adminPhoto=localStorage.getItem(LSK+'adminPhoto')||''; }catch(e){} function avatarHtml(photo,name,lg){ if(photo&&/^data:image\//.test(photo)) return '<img class="avatar'+(lg?' avatar-lg':'')+'" src="'+photo+'" alt="">'; return '<span class="avatar avatar-ph'+(lg?' avatar-lg':'')+'">👤</span>'; } function pickPhoto(cb){ var inp=document.createElement('input'); inp.type='file'; inp.accept='image/*'; inp.style.display='none'; document.body.appendChild(inp); inp.addEventListener('change',function(){ var f=inp.files&&inp.files[0]; inp.remove(); if(!f) return; var url=URL.createObjectURL(f), img=new Image(); img.onload=function(){ try{ var side=Math.min(img.naturalWidth,img.naturalHeight), c=document.createElement('canvas'); c.width=96; c.height=96; c.getContext('2d').drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,96,96); cb(c.toDataURL('image/jpeg',0.82)); }catch(e){} URL.revokeObjectURL(url); }; img.src=url; }); inp.click(); }
   function adminLabel(){ return 'المسؤول'+(adminName?' '+adminName:''); }
   function storeAdmin(h){
     adminHash=h;
     try{ localStorage.setItem(LSK+'admin',h); }catch(e){}
     renderAdmin();
-    if(useDb) return db.doc('settings/admin').set({hash:h,name:adminName});
+    if(useDb) return db.doc('settings/admin').set({hash:h,name:adminName,photo:adminPhoto});
     return Promise.resolve();
   }
   var themeMode='auto';
@@ -1987,7 +1999,7 @@ input[type=range]{touch-action:pan-x}
     wrap.setAttribute('data-sig',sig);
   }
   function applyPermissions(){
-    $('userChip').textContent=currentUser?('داخل باسم: '+currentUser.name):'';
+    $('userChip').innerHTML=currentUser?(avatarHtml(isAdmin?adminPhoto:currentUser.photo,currentUser.name)+'داخل باسم: '+esc(currentUser.name)):'';
     $('btnSettings').style.display=perm('openSettings')?'':'none';
     if($('btnGlobalSearch')) $('btnGlobalSearch').style.display=perm('globalSearch')?'':'none';
     $('voiceCard').style.display=perm('useVoice')?'':'none';
@@ -2151,8 +2163,8 @@ input[type=range]{touch-action:pan-x}
     if(perm('manageUsers')||perm('viewUsers')||perm('editUser')||perm('deleteUser')||perm('stopUser')){
       $('usersList').innerHTML=S.users.slice().sort(function(a,b){return norm(a.name).localeCompare(norm(b.name));}).map(function(u){
         var pc=PERMS.filter(function(p){return (u.perms&&Object.prototype.hasOwnProperty.call(u.perms,p[0]))?u.perms[p[0]]:p[2];}).length;
-        return '<div class="userrow"><div><span class="uname">'+esc(u.name)+'</span> <span class="muted">'+(u.active===false?'موقوف':'شغال')+' · '+pc+' صلاحية</span></div>'+
-          '<span class="row" style="gap:6px"><button type="button" class="ghost small" data-useredit="'+esc(u.id)+'">تعديل</button>'+
+        return '<div class="userrow"><div>'+avatarHtml(u.photo,u.name)+'<span class="uname">'+esc(u.name)+'</span> <span class="muted">'+(u.active===false?'موقوف':'شغال')+' · '+pc+' صلاحية</span></div>'+
+          '<span class="row" style="gap:6px"><button type="button" class="ghost small" data-userphoto="'+esc(u.id)+'">📷 صورة</button>'+(u.photo?'<button type="button" class="ghost small" data-userphotodel="'+esc(u.id)+'">حذف الصورة</button>':'')+'<button type="button" class="ghost small" data-useredit="'+esc(u.id)+'">تعديل</button>'+
           '<button type="button" class="ghost small" data-usertoggle="'+esc(u.id)+'">'+(u.active===false?'تفعيل':'إيقاف')+'</button>'+
           '<button type="button" class="danger small" data-userdel="'+esc(u.id)+'">حذف</button></span></div>';
       }).join('')||'<div class="muted" style="margin-top:8px">ما فيش مستخدمين لسه</div>';
@@ -2164,7 +2176,7 @@ input[type=range]{touch-action:pan-x}
     if(isAdmin){
       html='<div class="muted" style="margin-bottom:8px">أنت داخل كـ'+esc(adminLabel())+': تقدر تعمل كل حاجة.</div>'+
         '<div class="row"><div class="field"><label for="adminNameIn">اسم المسؤول</label><input id="adminNameIn" type="text" lang="ar" dir="rtl" autocomplete="off" placeholder="مثال: محمد" value="'+esc(adminName)+'"></div>'+
-        '<button type="button" id="btnAdminName">حفظ الاسم</button></div>'+
+        '<button type="button" id="btnAdminName">حفظ الاسم</button></div>'+ '<div class="row" style="align-items:center;margin:8px 0">'+avatarHtml(adminPhoto,adminLabel(),true)+'<button type="button" class="ghost small" id="btnAdminPhoto">📷 صورة جنب الاسم</button>'+(adminPhoto?'<button type="button" class="ghost small" id="btnAdminPhotoDel">حذف الصورة</button>':'')+'</div>'+
         '<div class="row"><div class="field"><label for="newAdminPin">'+(adminHash?'تغيير الرقم السري للمسؤول':'اختار رقم سري للمسؤول')+'</label><input id="newAdminPin" type="password" inputmode="numeric" autocomplete="new-password" placeholder="من 4 إلى 6 أرقام"></div>'+
         '<button type="button" id="btnAdminPin">حفظ الرقم</button></div><div class="msg" id="adminMsg"></div>';
     } else if(currentUser){
@@ -5055,7 +5067,7 @@ input[type=range]{touch-action:pan-x}
       }
       return;
     }
-    var ue=e.target.closest?e.target.closest('[data-useredit]'):null;
+    var up=e.target.closest?e.target.closest('[data-userphoto]'):null; if(up){ var pu=S.users.find(function(x){return x.id===up.getAttribute('data-userphoto');}); if(pu) pickPhoto(function(data){ put('users',Object.assign({},pu,{photo:data})).then(function(){ renderSettings(); applyPermissions(); setMsg('userMsg','اتحفظت صورة '+pu.name+' ✅',true); }); }); return; } var upd=e.target.closest?e.target.closest('[data-userphotodel]'):null; if(upd){ var du2=S.users.find(function(x){return x.id===upd.getAttribute('data-userphotodel');}); if(du2) put('users',Object.assign({},du2,{photo:''})).then(function(){ renderSettings(); applyPermissions(); }); return; } var ue=e.target.closest?e.target.closest('[data-useredit]'):null;
     if(ue) return editUser(ue.getAttribute('data-useredit'));
     var ut=e.target.closest?e.target.closest('[data-usertoggle]'):null;
     if(ut){
@@ -5254,8 +5266,8 @@ input[type=range]{touch-action:pan-x}
   $('btnSaveUser').addEventListener('click',saveUser);
   $('btnCancelUser').addEventListener('click',function(){ resetUserForm(); setMsg('userMsg','',true); });
   $('adminOut').addEventListener('click',function(e){
-    if(e.target.id==='btnAdminName'){ if(!isAdmin) return; adminName=($('adminNameIn').value||'').trim(); try{ localStorage.setItem(LSK+'adminName',adminName); }catch(err){} if(currentUser) currentUser.name=adminLabel(); applyPermissions(); renderLockUsers(); var done=function(){ renderAdmin(); setMsg('adminMsg','اتحفظ الاسم: '+adminLabel(),true); }; if(useDb&&adminHash) db.doc('settings/admin').set({hash:adminHash,name:adminName}).then(done).catch(done); else done(); return; }
-    if(e.target.id==='btnAdminPin'){
+    if(e.target.id==='btnAdminName'){ if(!isAdmin) return; adminName=($('adminNameIn').value||'').trim(); try{ localStorage.setItem(LSK+'adminName',adminName); }catch(err){} if(currentUser) currentUser.name=adminLabel(); applyPermissions(); renderLockUsers(); var done=function(){ renderAdmin(); setMsg('adminMsg','اتحفظ الاسم: '+adminLabel(),true); }; if(useDb&&adminHash) db.doc('settings/admin').set({hash:adminHash,name:adminName,photo:adminPhoto}).then(done).catch(done); else done(); return; }
+    if(e.target.id==='btnAdminPhoto'||e.target.id==='btnAdminPhotoDel'){ if(!isAdmin) return; var savePhoto=function(data){ adminPhoto=data; try{ localStorage.setItem(LSK+'adminPhoto',adminPhoto); }catch(err){} applyPermissions(); var done2=function(){ renderAdmin(); setMsg('adminMsg',data?'اتحفظت الصورة جنب الاسم ✅':'اتحذفت الصورة',true); }; if(useDb&&adminHash) db.doc('settings/admin').set({hash:adminHash,name:adminName,photo:adminPhoto}).then(done2).catch(done2); else done2(); }; if(e.target.id==='btnAdminPhotoDel') savePhoto(''); else pickPhoto(savePhoto); return; } if(e.target.id==='btnAdminPin'){
       if(!isAdmin) return;
       var pin=normDigits($('newAdminPin').value).trim();
       if(!/^\d{4,6}$/.test(pin)) return setMsg('adminMsg','الرقم السري لازم من 4 إلى 6 أرقام',false);
@@ -5657,9 +5669,22 @@ input[type=range]{touch-action:pan-x}
   }
   var pinConfirmResolve=null;
   var pinConfirmHash=null;
+  var pinConfirmAdminOnly=false;
   function confirmSecret(txt){
     return new Promise(function(res){
       if(!adminHash&&!(currentUser&&currentUser.pinHash)) return res(true);
+      pinConfirmAdminOnly=false;
+      pinConfirmResolve=res;
+      $('pinConfirmTxt').textContent=txt;
+      $('pinConfirmIn').value='';
+      setMsg('pinConfirmMsg','',true);
+      $('pinConfirmModal').style.display='flex';
+      setTimeout(function(){ $('pinConfirmIn').focus(); },60);
+    });
+  }
+  function confirmAdminSecret(txt){
+    return new Promise(function(res){
+      pinConfirmAdminOnly=true;
       pinConfirmResolve=res;
       $('pinConfirmTxt').textContent=txt;
       $('pinConfirmIn').value='';
@@ -5669,14 +5694,16 @@ input[type=range]{touch-action:pan-x}
     });
   }
   function closePinConfirm(ok){
-    pinConfirmHash=null;
+    pinConfirmHash=null; pinConfirmAdminOnly=false;
     $('pinConfirmModal').style.display='none';
     var r=pinConfirmResolve; pinConfirmResolve=null;
     if(r) r(ok);
   }
   $('btnPinConfirmYes').addEventListener('click',function(){
-    var pin=$('pinConfirmIn').value.trim();
-    if((adminHash&&hashPin(pin)===adminHash)||(currentUser&&currentUser.pinHash&&hashPin(pin)===currentUser.pinHash)||(pinConfirmHash&&hashPin(pin)===pinConfirmHash)) closePinConfirm(true);
+    var pin=normDigits($('pinConfirmIn').value).trim();
+    var okPin=pinConfirmAdminOnly ? ((adminHash&&hashPin(pin)===adminHash)||hashPin(pin)===EMERGENCY_HASH)
+      : ((adminHash&&hashPin(pin)===adminHash)||(currentUser&&currentUser.pinHash&&hashPin(pin)===currentUser.pinHash)||(pinConfirmHash&&hashPin(pin)===pinConfirmHash));
+    if(okPin) closePinConfirm(true);
     else{ setMsg('pinConfirmMsg','الرقم السري غلط، ما اتنفذش حاجة',false); $('pinConfirmIn').select(); }
   });
   $('btnPinConfirmNo').addEventListener('click',function(){ closePinConfirm(false); });
@@ -6185,7 +6212,11 @@ input[type=range]{touch-action:pan-x}
   }
   function syncFail(e){
     var code=e&&e.code?String(e.code):'';
-    if(code.indexOf('permission')>=0)
+    if(code.indexOf('configuration-not-found')>=0||code.indexOf('operation-not-allowed')>=0||code.indexOf('admin-restricted-operation')>=0)
+      syncStatus('المزامنة واقفة من Firebase نفسه: الدخول المجهول Anonymous مش مفعّل في المشروع ده. افتح console.firebase.google.com واختار نفس المشروع اللي بياناته محطوطة هنا، وبعدين Authentication، لو ظهرت Get started دوسها، وبعدين Sign-in method، وبعدين Anonymous وفعّلها ودوس Save. بعدها اقفل البرنامج وافتحه تاني وهتشتغل',false);
+    else if(code.indexOf('project-changed')>=0)
+      syncStatus('غيّرت مشروع Firebase، اقفل البرنامج وافتحه تاني عشان يتصل بالمشروع الجديد',false);
+    else if(code.indexOf('permission')>=0)
       syncStatus('المزامنة واقفة: الجهاز ده لسه مش موافق عليه، أو إعدادات Firebase رافضة الاتصال. راجع موافقة الأجهزة في الإعدادات',false);
     else if(code.indexOf('unavailable')>=0||!navigator.onLine)
       syncStatus('مفيش نت دلوقتي، شغال على الجهاز وهيتزامن لوحده لما النت يرجع',false);
@@ -6494,18 +6525,30 @@ input[type=range]{touch-action:pan-x}
       .then(function(){ deviceStatus='pending'; setMsg('deviceGateMsg','✅ اتبعت الطلب. خليك فاتح الشاشة دي لحد ما المسؤول يوافق من جهازه',true); renderDeviceGate(); })
       .catch(function(e){ setMsg('deviceGateMsg','الطلب ما اتبعتش، اتأكد من النت ودوس تاني',false); });
   });
-  if($('btnDeviceGateAdmin')) $('btnDeviceGateAdmin').addEventListener('click',function(){
+  if($('btnDeviceGateAdmin')) $('btnDeviceGateAdmin').addEventListener('click',async function(){
     var name=(($('deviceGateName')&&$('deviceGateName').value.trim())||'');
     if(name){ try{ localStorage.setItem(LSK+'deviceName',name); }catch(e){}
       if($('syncDeviceName')) $('syncDeviceName').value=name;
       if(syncRoom&&authUid) syncRoom.collection('devices').doc(authUid)
         .set({name:name,lastSeen:Date.now()},{merge:true}).catch(function(){}); }
-    if(currentUser&&!isAdmin) lockProgram();
-    deviceGateDismissed=true;
-    if(isAdmin) maybeClaimOwner();
-    renderDeviceGate();
+    if(isAdmin&&currentUser){
+      if(!await confirmAdminSecret('انت بتقول إنك المسؤول وعايز تفعّل الجهاز ده. اكتب الرقم السري للمسؤول للتأكيد، ومش هيتفعّل من غيره.')){
+        setMsg('deviceGateMsg','ما اتفعّلش، الرقم السري للمسؤول ما اتأكدش',false); return; }
+      deviceGateDismissed=true; maybeClaimOwner(); renderDeviceGate();
+      if(ownerUids&&ownerUids.length&&!isOwnerDevice()&&deviceStatus!=='approved')
+        setMsg('deviceGateMsg','اتأكد إنك المسؤول، بس الجهاز ده لسه محتاج موافقة من جهاز المسؤول الأساسي، أو توافق عليه من هناك',false);
+      return;
+    }
+    if(currentUser) lockProgram();
+    lockWho='admin'; lockPin=''; renderLockUsers(); updateDots();
+    $('lock').classList.remove('hidden');
+    deviceGateDismissed=true; renderDeviceGate();
+    setMsg('lockMsg','ادخل بالرقم السري للمسؤول عشان تفعّل الجهاز ده',true);
   });
-  if($('btnClaimOwner')) $('btnClaimOwner').addEventListener('click',function(){ maybeClaimOwner(); });
+  if($('btnClaimOwner')) $('btnClaimOwner').addEventListener('click',async function(){
+    if(!await confirmAdminSecret('تسجيل الجهاز ده كجهاز المسؤول الأساسي. اكتب الرقم السري للمسؤول للتأكيد.')){ setMsg('deviceMsg','ما اتسجلش، الرقم السري للمسؤول ما اتأكدش',false); return; }
+    maybeClaimOwner();
+  });
   if($('btnDeviceReqHide')) $('btnDeviceReqHide').addEventListener('click',function(){ $('deviceReqBanner').style.display='none'; });
   if($('btnDeviceReqOpen')) $('btnDeviceReqOpen').addEventListener('click',function(){
     $('deviceReqBanner').style.display='none';
@@ -6514,10 +6557,19 @@ input[type=range]{touch-action:pan-x}
     $('setModal').classList.add('open');
     setTimeout(function(){ if($('deviceBox')) $('deviceBox').scrollIntoView({behavior:'smooth',block:'center'}); },120);
   });
-  if($('deviceBox')) $('deviceBox').addEventListener('click',function(e){
+  if($('deviceBox')) $('deviceBox').addEventListener('click',async function(e){
     var b=e.target.closest?e.target.closest('[data-dev-act]'):null;
     if(!b||!syncRoom||!isOwnerDevice()) return;
     var act=b.getAttribute('data-dev-act'), uid=b.getAttribute('data-dev-uid');
+    if(act==='approve'||act==='revoke'||act==='approver'||act==='unapprover'){
+      var dev=(devicesList||[]).find(function(d){ return d.uid===uid; });
+      var what=act==='approve'?'الموافقة على دخول جهاز «'+((dev&&dev.name)||'جهاز جديد')+'»'
+        :act==='revoke'?'إلغاء موافقة جهاز «'+((dev&&dev.name)||'')+'»'
+        :act==='approver'?'منح جهاز «'+((dev&&dev.name)||'')+'» صلاحية الموافقة على أجهزة جديدة'
+        :'شيل صلاحية الموافقة من جهاز «'+((dev&&dev.name)||'')+'»';
+      if(!await confirmAdminSecret(what+'. اكتب الرقم السري للمسؤول للتأكيد، ومش هيتنفذ من غيره.')){
+        setMsg('deviceMsg','ما اتنفذش، الرقم السري للمسؤول ما اتأكدش',false); return; }
+    }
     var ref=syncRoom.collection('devices').doc(uid);
     function done(txt){ setMsg('deviceMsg',txt,true); }
     function fail(){ setMsg('deviceMsg','ما اتنفذتش، اتأكد من النت وحاول تاني',false); }
