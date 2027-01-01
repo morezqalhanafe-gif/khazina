@@ -254,7 +254,8 @@ button.prev-btn{border:1.5px solid var(--in-tx,var(--in));color:var(--in-tx,var(
 input[lang="ar"]{text-align:right;direction:rtl;unicode-bidi:plaintext}
 .pinmask{-webkit-text-security:disc;text-security:disc}
 #colList{display:flex;flex-wrap:wrap;gap:8px}
-.userrow{flex-wrap:nowrap;font-size:14px;line-height:1.3}
+.userrow{flex-wrap:wrap;font-size:14px;line-height:1.3}
+  .userrow>.row{flex:1 1 100%;flex-wrap:wrap}
 .userrow .uname{font-size:14px}
 .userrow .muted{font-size:12px}
 .userrow button{flex:0 0 auto;min-height:32px;height:32px;padding:4px 10px;font-size:13px}
@@ -1285,7 +1286,7 @@ input[type=range]{touch-action:pan-x}
   </div>
 
   <div id="secSync">
-    <div class="sub-h">المزامنة اللحظية بين كل الأجهزة <span style="font-size:11px;opacity:.75">(نسخة مزامنة 87)</span></div>
+    <div class="sub-h">المزامنة اللحظية بين كل الأجهزة <span style="font-size:11px;opacity:.75">(نسخة مزامنة 90)</span></div>
     <div class="muted" style="margin-bottom:6px">🔒 بيانات الربط مخفية ومقفولة برقم المسؤول، عشان محدش يلعب فيها ولا تظهر في صورة. المزامنة نفسها شغالة لوحدها من غير ما تفتح القفل. افتحه بس لما تربط جهاز جديد أو تغيّر حاجة.</div>
     <div class="row">
       <button type="button" class="ghost" id="btnSyncUnlock">🔒 فتح قفل المزامنة (للمسؤول)</button>
@@ -1342,11 +1343,6 @@ input[type=range]{touch-action:pan-x}
     <div class="muted" style="margin-bottom:6px">كل واحد يفعّلها مرة واحدة على تليفونه هو بعد ما يدخل برقمه السري، وبعد كده تفتح باسمه من شاشة القفل. لازم البرنامج يكون مفتوح في سفاري من رابط https (زي GitHub Pages)، البصمة ما بتشتغلش من ملف ولا من جوه معاينة.</div>
     <button type="button" class="ghost" id="btnBioEnroll">👆 تفعيل البصمة على الجهاز ده</button>
     <div class="msg" id="bioMsg"></div>
-  </div>
-  <div id="secCols">
-    <div class="sub-h">ترتيب أعمدة الجدول</div>
-    <div class="muted" style="margin-bottom:6px">الأسهم لترتيب العمود، و − و + لتصغير أو تكبير الخانة.</div>
-    <div id="colList"></div>
   </div>
 </div></div>
 
@@ -2056,7 +2052,7 @@ input[type=range]{touch-action:pan-x}
     $('addItemRow').style.display=perm('addItem')?'':'none';
     $('btnDelItem').style.display=perm('deleteItem')?'':'none';
     $('secUsers').style.display=(perm('manageUsers')||perm('viewUsers')||perm('addUser')||perm('editUser'))?'':'none';
-    $('secCols').style.display=(perm('editColumns')||perm('colWidth'))?'':'none';
+   
     if($('rowPadBar')) $('rowPadBar').style.display=perm('rowSpacing')?'':'none';
     $('secAdmin').style.display=perm('changeAdminPin')?'':'none';
     $('secDanger').style.display=perm('factoryReset')?'':'none';
@@ -2187,7 +2183,7 @@ input[type=range]{touch-action:pan-x}
         return '<div class="userrow"><div>'+avatarHtml(u.photo,u.name)+'<span class="uname">'+esc(u.name)+'</span> <span class="muted">'+(u.active===false?'موقوف':'شغال')+' · '+pc+' صلاحية</span></div>'+
           '<span class="row" style="gap:6px"><button type="button" class="ghost small" data-userphoto="'+esc(u.id)+'">📷 صورة</button>'+(u.photo?'<button type="button" class="ghost small" data-userphotodel="'+esc(u.id)+'">حذف الصورة</button>':'')+'<button type="button" class="ghost small" data-useredit="'+esc(u.id)+'">تعديل</button>'+
           '<button type="button" class="ghost small" data-usertoggle="'+esc(u.id)+'">'+(u.active===false?'تفعيل':'إيقاف')+'</button>'+
-          '<button type="button" class="danger small" data-userdel="'+esc(u.id)+'">حذف</button></span></div>';
+          '<button type="button" class="danger small" data-userdel="'+esc(u.id)+'">🗑 حذف المستخدم</button></span></div>';
       }).join('')||'<div class="muted" style="margin-top:8px">ما فيش مستخدمين لسه</div>';
     }
   }
@@ -2281,6 +2277,7 @@ input[type=range]{touch-action:pan-x}
     var arr=colOrder.slice(); arr.splice(i,1); arr.splice(j,0,k); storeCols(arr);
   }
   function renderColList(){
+    if(!$('colList')) return;
     $('colList').innerHTML=colOrder.map(function(k){
       return '<div class="colbox"><span>'+COLS[k]+'</span><button type="button" class="iconbtn" data-colw="'+k+'" data-dir="-1" title="تصغير">−</button><span class="colw">'+colWidths[k]+'</span><button type="button" class="iconbtn" data-colw="'+k+'" data-dir="1" title="تكبير">+</button><button type="button" class="iconbtn" data-colmove="'+k+'" data-dir="-1">▲</button><button type="button" class="iconbtn" data-colmove="'+k+'" data-dir="1">▼</button></div>';
     }).join('');
@@ -5194,7 +5191,8 @@ input[type=range]{touch-action:pan-x}
     var ud=e.target.closest?e.target.closest('[data-userdel]'):null;
     if(ud){
       var du=S.users.find(function(x){return x.id===ud.getAttribute('data-userdel');});
-      if(du&&confirm('حذف المستخدم '+du.name+'؟')){
+      if(du&&currentUser&&du.id===currentUser.id) return setMsg('userMsg','ما تقدرش تحذف نفسك وانت داخل بيه',false);
+      if(du&&confirm('حذف المستخدم '+du.name+'؟ حركاته هتفضل موجودة، بس اسمه ورقمه هيتمسحوا ومش هيقدر يدخل.')){
         if(editingUserId===du.id) resetUserForm();
         removeDocs('users',[du.id]).then(renderLockUsers);
       }
@@ -5476,7 +5474,7 @@ input[type=range]{touch-action:pan-x}
   });
   $('setClose').addEventListener('click',function(){ if(typeof lockSyncBox==='function') lockSyncBox(); $('setModal').classList.remove('open'); });
   $('setModal').addEventListener('click',function(e){ if(e.target===$('setModal')){ if(typeof lockSyncBox==='function') lockSyncBox(); $('setModal').classList.remove('open'); } });
-  $('colList').addEventListener('click',function(e){ var w=e.target.closest('[data-colw]'); if(w){ resizeCol(w.getAttribute('data-colw'),+w.getAttribute('data-dir')); return; } var b=e.target.closest('[data-colmove]'); if(b) moveCol(b.getAttribute('data-colmove'),+b.getAttribute('data-dir')); });
+  if($('colList')) $('colList').addEventListener('click',function(e){ var w=e.target.closest('[data-colw]'); if(w){ resizeCol(w.getAttribute('data-colw'),+w.getAttribute('data-dir')); return; } var b=e.target.closest('[data-colmove]'); if(b) moveCol(b.getAttribute('data-colmove'),+b.getAttribute('data-dir')); });
   $('dayFoot').addEventListener('click',function(e){ var w=e.target.closest('[data-colw]'); if(w){ resizeCol(w.getAttribute('data-colw'),+w.getAttribute('data-dir')); return; } var b=e.target.closest('[data-colmove]'); if(b){ moveCol(b.getAttribute('data-colmove'),+b.getAttribute('data-dir')); return; } var td=e.target.closest('td[data-col]'); if(td&&perm('editColumns')){ var k=td.getAttribute('data-col'); window.__selCol=(window.__selCol===k)?null:k; renderDay(); } }); var colDrag=null;
   $('colHead').addEventListener('click',function(e){
     var w=e.target.closest('[data-colw]'); if(w){ resizeCol(w.getAttribute('data-colw'),+w.getAttribute('data-dir')); return; }
