@@ -1,5 +1,5 @@
 // Khazina offline + push service worker
-const CACHE = 'khazina-offline-v6';
+const CACHE = 'khazina-offline-v8';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (event) => {
